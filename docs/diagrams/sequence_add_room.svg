@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" font-family="Arial" font-size="11">
+<rect width="900" height="900" fill="white"/>
+<text x="450" y="22" text-anchor="middle" font-weight="bold" font-size="14">Sequence Diagram - Add Room (Floor + Room Type combined)</text>
+<defs><marker id="s" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z"/></marker></defs>
+<style>
+.hdr{fill:#f3f3f3;stroke:#555;} .t{font-size:11px;} .ll{stroke:#888;stroke-dasharray:4,3;}
+.m{stroke:black;fill:none;marker-end:url(#s);} .r{stroke:black;fill:none;stroke-dasharray:4,3;marker-end:url(#s);}
+.alt{fill:none;stroke:#555;} .tab{fill:#eee;stroke:#555;}
+</style>
+<g>
+<circle cx="70" cy="45" r="8" fill="none" stroke="#333"/><line x1="70" y1="53" x2="70" y2="72" stroke="#333"/>
+<line x1="58" y1="60" x2="82" y2="60" stroke="#333"/><line x1="70" y1="72" x2="58" y2="88" stroke="#333"/><line x1="70" y1="72" x2="82" y2="88" stroke="#333"/>
+<text class="t" x="70" y="100" text-anchor="middle">Admin/Warden</text>
+<rect class="hdr" x="245" y="40" width="150" height="30"/><text class="t" x="320" y="59" text-anchor="middle">SmartStay Web App</text>
+<rect class="hdr" x="480" y="40" width="100" height="30"/><text class="t" x="530" y="59" text-anchor="middle">Backend</text>
+<ellipse cx="800" cy="48" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><rect x="766" y="48" width="68" height="20" fill="#e8e8f5" stroke="none"/><ellipse cx="800" cy="68" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><line x1="766" y1="48" x2="766" y2="68" stroke="#555"/><line x1="834" y1="48" x2="834" y2="68" stroke="#555"/>
+<text class="t" x="800" y="90" text-anchor="middle">PostgreSQL</text>
+</g>
+<line class="ll" x1="70" y1="100" x2="70" y2="870"/>
+<line class="ll" x1="320" y1="70" x2="320" y2="870"/>
+<line class="ll" x1="530" y1="70" x2="530" y2="870"/>
+<line class="ll" x1="800" y1="90" x2="800" y2="870"/>
+
+<g class="m"><line x1="70" y1="130" x2="320" y2="130"/></g><text class="t" x="80" y="124">Open Rooms page, click "Add Room"</text>
+<g class="r"><line x1="320" y1="155" x2="70" y2="155"/></g><text class="t" x="80" y="149">Display combined form (floor + room type + room number)</text>
+<g class="m"><line x1="70" y1="180" x2="320" y2="180"/></g><text class="t" x="80" y="174">Select or create Floor</text>
+
+<rect class="alt" x="45" y="200" width="800" height="100"/>
+<polygon class="tab" points="45,200 90,200 90,215 80,223 45,223"/><text class="t" font-weight="bold" x="52" y="215">alt</text>
+<text class="t" x="100" y="215">[New floor entered]</text>
+<g class="m"><line x1="320" y1="240" x2="530" y2="240"/></g><text class="t" x="330" y="234">POST /floors {name}</text>
+<g class="m"><line x1="530" y1="260" x2="800" y2="260"/></g><text class="t" x="540" y="254">Insert floor</text>
+<g class="r"><line x1="800" y1="280" x2="530" y2="280"/></g><text class="t" x="540" y="274">Confirm</text>
+<text class="t" x="52" y="295" font-style="italic">[Existing floor selected - no backend call]</text>
+
+<g class="m"><line x1="70" y1="320" x2="320" y2="320"/></g><text class="t" x="80" y="314">Select or create Room Type</text>
+
+<rect class="alt" x="45" y="340" width="800" height="110"/>
+<polygon class="tab" points="45,340 90,340 90,355 80,363 45,363"/><text class="t" font-weight="bold" x="52" y="355">alt</text>
+<text class="t" x="100" y="355">[New room type entered]</text>
+<g class="m"><line x1="320" y1="380" x2="530" y2="380"/></g><text class="t" x="330" y="374">POST /room-types {name, capacity, rent, AC}</text>
+<g class="m"><line x1="530" y1="400" x2="800" y2="400"/></g><text class="t" x="540" y="394">Insert room type</text>
+<g class="r"><line x1="800" y1="420" x2="530" y2="420"/></g><text class="t" x="540" y="414">Confirm</text>
+<text class="t" x="52" y="440" font-style="italic">[Existing type selected - no backend call]</text>
+
+<g class="m"><line x1="70" y1="470" x2="320" y2="470"/></g><text class="t" x="80" y="464">Enter room number, click "Save Room"</text>
+<g class="m"><line x1="320" y1="495" x2="530" y2="495"/></g><text class="t" x="330" y="489">POST /rooms {floorId, roomTypeId, roomNumber}</text>
+<g class="m"><line x1="530" y1="520" x2="800" y2="520"/></g><text class="t" x="540" y="514">Check uniqueness and insert room</text>
+
+<rect class="alt" x="65" y="540" width="770" height="170"/>
+<polygon class="tab" points="65,540 110,540 110,555 100,563 65,563"/><text class="t" font-weight="bold" x="72" y="555">alt</text>
+<text class="t" x="120" y="555">[Room number already exists on floor]</text>
+<g class="r"><line x1="800" y1="580" x2="530" y2="580"/></g><text class="t" x="540" y="574">Conflict</text>
+<g class="r"><line x1="530" y1="603" x2="320" y2="603"/></g><text class="t" x="330" y="597">Return error</text>
+<g class="r"><line x1="320" y1="626" x2="70" y2="626"/></g><text class="t" x="80" y="620">Display "Room number already exists"</text>
+<line x1="65" y1="646" x2="835" y2="646" stroke="#555" stroke-dasharray="4,3"/>
+<text class="t" x="72" y="661">[Valid]</text>
+<g class="r"><line x1="800" y1="680" x2="530" y2="680"/></g><text class="t" x="540" y="674">Confirm insert</text>
+<g class="r"><line x1="530" y1="693" x2="320" y2="693"/></g><text class="t" x="330" y="687">Return success</text>
+
+<g class="r"><line x1="320" y1="725" x2="70" y2="725"/></g><text class="t" x="80" y="719">Display new room in list</text>
+
+<g>
+<text class="t" x="70" y="895" text-anchor="middle">Admin/Warden</text>
+<rect class="hdr" x="245" y="855" width="150" height="30"/><text class="t" x="320" y="874" text-anchor="middle">SmartStay Web App</text>
+<rect class="hdr" x="480" y="855" width="100" height="30"/><text class="t" x="530" y="874" text-anchor="middle">Backend</text>
+<text class="t" x="800" y="874" text-anchor="middle">PostgreSQL</text>
+</g>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 1300" font-family="Arial" font-size="11">
+<rect width="1050" height="1300" fill="white"/>
+<text x="525" y="22" text-anchor="middle" font-weight="bold" font-size="14">Sequence Diagram - Sign Up and OTP Verification</text>
+<defs><marker id="s" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z"/></marker></defs>
+<style>
+.hdr{fill:#f3f3f3;stroke:#555;} .t{font-size:11px;} .ll{stroke:#888;stroke-dasharray:4,3;}
+.m{stroke:black;fill:none;marker-end:url(#s);} .r{stroke:black;fill:none;stroke-dasharray:4,3;marker-end:url(#s);}
+.alt{fill:none;stroke:#555;} .tab{fill:#eee;stroke:#555;}
+</style>
+
+<!-- lifeline coordinates: User=80 App=320 Backend=540 DB=790 Email=950 -->
+<g>
+<circle cx="80" cy="45" r="8" fill="none" stroke="#333"/><line x1="80" y1="53" x2="80" y2="72" stroke="#333"/>
+<line x1="68" y1="60" x2="92" y2="60" stroke="#333"/><line x1="80" y1="72" x2="68" y2="88" stroke="#333"/><line x1="80" y1="72" x2="92" y2="88" stroke="#333"/>
+<text class="t" x="80" y="100" text-anchor="middle">User</text>
+
+<rect class="hdr" x="255" y="40" width="130" height="30"/><text class="t" x="320" y="59" text-anchor="middle">SmartStay App</text>
+<rect class="hdr" x="490" y="40" width="100" height="30"/><text class="t" x="540" y="59" text-anchor="middle">Backend</text>
+<ellipse cx="790" cy="48" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><rect x="756" y="48" width="68" height="20" fill="#e8e8f5" stroke="none"/><ellipse cx="790" cy="68" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><line x1="756" y1="48" x2="756" y2="68" stroke="#555"/><line x1="824" y1="48" x2="824" y2="68" stroke="#555"/>
+<text class="t" x="790" y="90" text-anchor="middle">PostgreSQL</text>
+<rect class="hdr" x="895" y="40" width="110" height="30"/><text class="t" x="950" y="59" text-anchor="middle">Email Service</text>
+</g>
+
+<line class="ll" x1="80" y1="100" x2="80" y2="1270"/>
+<line class="ll" x1="320" y1="70" x2="320" y2="1270"/>
+<line class="ll" x1="540" y1="70" x2="540" y2="1270"/>
+<line class="ll" x1="790" y1="90" x2="790" y2="1270"/>
+<line class="ll" x1="950" y1="70" x2="950" y2="1270"/>
+
+<g class="m">
+<line x1="80" y1="130" x2="320" y2="130"/><text class="t" x="90" y="124">Open Sign Up screen</text>
+</g>
+<g class="r"><line x1="320" y1="160" x2="80" y2="160"/></g><text class="t" x="90" y="154">Display registration form</text>
+<g class="m"><line x1="80" y1="195" x2="320" y2="195"/></g><text class="t" x="90" y="189">Enter Full Name, Email, Phone, Password, Confirm Password</text>
+<g class="m"><line x1="80" y1="225" x2="320" y2="225"/></g><text class="t" x="90" y="219">Click "Create Account"</text>
+
+<!-- self call -->
+<path class="m" d="M320,245 h40 v18 h-40"/><text class="t" x="325" y="241">Validate input fields</text>
+
+<!-- OUTER ALT -->
+<rect class="alt" x="55" y="285" width="965" height="945"/>
+<polygon class="tab" points="55,285 100,285 100,300 90,308 55,308"/><text class="t" font-weight="bold" x="62" y="300">alt</text>
+<text class="t" x="110" y="300">[Invalid input]</text>
+<g class="r"><line x1="320" y1="325" x2="80" y2="325"/></g><text class="t" x="90" y="319">Display validation errors</text>
+
+<line x1="55" y1="345" x2="1020" y2="345" stroke="#555" stroke-dasharray="4,3"/>
+<text class="t" x="62" y="360">[Valid input]</text>
+
+<g class="m"><line x1="320" y1="385" x2="540" y2="385"/></g><text class="t" x="330" y="379">Send registration details</text>
+<g class="m"><line x1="540" y1="415" x2="790" y2="415"/></g><text class="t" x="550" y="409">Check whether email exists</text>
+<g class="r"><line x1="790" y1="445" x2="540" y2="445"/></g><text class="t" x="550" y="439">Return email status</text>
+
+<!-- NESTED ALT 1 -->
+<rect class="alt" x="75" y="465" width="925" height="120"/>
+<polygon class="tab" points="75,465 120,465 120,480 110,488 75,488"/><text class="t" font-weight="bold" x="82" y="480">alt</text>
+<text class="t" x="130" y="480">[Email already registered]</text>
+<g class="r"><line x1="540" y1="505" x2="320" y2="505"/></g><text class="t" x="330" y="499">Return duplicate email error</text>
+<g class="r"><line x1="320" y1="530" x2="80" y2="530"/></g><text class="t" x="90" y="524">Display "This email is already registered"</text>
+
+<line x1="75" y1="555" x2="1000" y2="555" stroke="#555" stroke-dasharray="4,3"/>
+<text class="t" x="82" y="570">[Email available - continues below]</text>
+
+<!-- after nested alt1 closes -->
+<path class="m" d="M540,605 h40 v18 h-40"/><text class="t" x="545" y="601">Generate 6-digit OTP</text>
+<g class="m"><line x1="540" y1="645" x2="790" y2="645"/></g><text class="t" x="550" y="639">Save user, isVerified=false, OTP hash</text>
+<g class="r"><line x1="790" y1="670" x2="540" y2="670"/></g><text class="t" x="550" y="664">Confirm account saved</text>
+<g class="m"><line x1="540" y1="700" x2="950" y2="700"/></g><text class="t" x="550" y="694">Send OTP to user's email</text>
+<g class="r"><line x1="950" y1="725" x2="80" y2="725"/></g><text class="t" x="90" y="719">Deliver OTP email</text>
+<g class="r"><line x1="540" y1="750" x2="320" y2="750"/></g><text class="t" x="330" y="744">Registration successful</text>
+<g class="r"><line x1="320" y1="775" x2="80" y2="775"/></g><text class="t" x="90" y="769">Navigate to Verify OTP screen</text>
+<g class="m"><line x1="80" y1="805" x2="320" y2="805"/></g><text class="t" x="90" y="799">Enter 6-digit OTP</text>
+<path class="m" d="M320,825 h40 v18 h-40"/><text class="t" x="325" y="821">Validate all 6 digits</text>
+<g class="m"><line x1="320" y1="865" x2="540" y2="865"/></g><text class="t" x="330" y="859">Send OTP for verification</text>
+<g class="m"><line x1="540" y1="895" x2="790" y2="895"/></g><text class="t" x="550" y="889">Verify OTP and check expiry</text>
+<g class="r"><line x1="790" y1="925" x2="540" y2="925"/></g><text class="t" x="550" y="919">Return verification result</text>
+
+<!-- NESTED ALT 2 -->
+<rect class="alt" x="75" y="945" width="925" height="260"/>
+<polygon class="tab" points="75,945 120,945 120,960 110,968 75,968"/><text class="t" font-weight="bold" x="82" y="960">alt</text>
+<text class="t" x="130" y="960">[OTP correct and not expired]</text>
+<g class="m"><line x1="540" y1="990" x2="790" y2="990"/></g><text class="t" x="550" y="984">Set isVerified=true, clear OTP</text>
+<g class="r"><line x1="790" y1="1015" x2="540" y2="1015"/></g><text class="t" x="550" y="1009">Confirm update</text>
+<g class="r"><line x1="540" y1="1040" x2="320" y2="1040"/></g><text class="t" x="330" y="1034">Verification successful</text>
+<g class="r"><line x1="320" y1="1065" x2="80" y2="1065"/></g><text class="t" x="90" y="1059">Display "Code verified! Redirecting..."</text>
+<g class="r"><line x1="320" y1="1088" x2="80" y2="1088"/></g><text class="t" x="90" y="1082">Navigate to Login screen</text>
+
+<line x1="75" y1="1108" x2="1000" y2="1108" stroke="#555" stroke-dasharray="4,3"/>
+<text class="t" x="82" y="1123">[OTP incorrect or expired]</text>
+<g class="r"><line x1="540" y1="1150" x2="320" y2="1150"/></g><text class="t" x="330" y="1144">Verification failed</text>
+<g class="r"><line x1="320" y1="1175" x2="80" y2="1175"/></g><text class="t" x="90" y="1169">Display "Verification failed. Try again."</text>
+<!-- end nested alt2 box at y=1205, outer alt box ends y=1230 (already drawn above) -->
+
+<g>
+<circle cx="80" cy="1290" r="8" fill="none" stroke="#333"/><line x1="68" y1="1282" x2="92" y2="1282" stroke="#333"/>
+<text class="t" x="80" y="1290" text-anchor="middle" dy="30">User</text>
+<rect class="hdr" x="255" y="1250" width="130" height="30"/><text class="t" x="320" y="1269" text-anchor="middle">SmartStay App</text>
+<rect class="hdr" x="490" y="1250" width="100" height="30"/><text class="t" x="540" y="1269" text-anchor="middle">Backend</text>
+<text class="t" x="790" y="1269" text-anchor="middle">PostgreSQL</text>
+<rect class="hdr" x="895" y="1250" width="110" height="30"/><text class="t" x="950" y="1269" text-anchor="middle">Email Service</text>
+</g>
+</svg>

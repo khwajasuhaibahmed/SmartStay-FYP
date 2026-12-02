@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 650" font-family="Arial" font-size="11">
+<rect width="950" height="650" fill="white"/>
+<text x="475" y="22" text-anchor="middle" font-weight="bold" font-size="14">Sequence Diagram - Approve Join Request and Send Code</text>
+<defs><marker id="s" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z"/></marker></defs>
+<style>
+.hdr{fill:#f3f3f3;stroke:#555;} .t{font-size:11px;} .ll{stroke:#888;stroke-dasharray:4,3;}
+.m{stroke:black;fill:none;marker-end:url(#s);} .r{stroke:black;fill:none;stroke-dasharray:4,3;marker-end:url(#s);}
+</style>
+<g>
+<circle cx="70" cy="45" r="8" fill="none" stroke="#333"/><line x1="70" y1="53" x2="70" y2="72" stroke="#333"/>
+<line x1="58" y1="60" x2="82" y2="60" stroke="#333"/><line x1="70" y1="72" x2="58" y2="88" stroke="#333"/><line x1="70" y1="72" x2="82" y2="88" stroke="#333"/>
+<text class="t" x="70" y="100" text-anchor="middle">Staff</text>
+<rect class="hdr" x="230" y="40" width="130" height="30"/><text class="t" x="295" y="59" text-anchor="middle">SmartStay Web App</text>
+<rect class="hdr" x="445" y="40" width="100" height="30"/><text class="t" x="495" y="59" text-anchor="middle">Backend</text>
+<ellipse cx="735" cy="48" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><rect x="701" y="48" width="68" height="20" fill="#e8e8f5" stroke="none"/><ellipse cx="735" cy="68" rx="34" ry="8" fill="#e8e8f5" stroke="#555"/><line x1="701" y1="48" x2="701" y2="68" stroke="#555"/><line x1="769" y1="48" x2="769" y2="68" stroke="#555"/>
+<text class="t" x="735" y="90" text-anchor="middle">PostgreSQL</text>
+<rect class="hdr" x="840" y="40" width="100" height="30"/><text class="t" x="890" y="59" text-anchor="middle">Email Service</text>
+</g>
+<line class="ll" x1="70" y1="100" x2="70" y2="620"/>
+<line class="ll" x1="295" y1="70" x2="295" y2="620"/>
+<line class="ll" x1="495" y1="70" x2="495" y2="620"/>
+<line class="ll" x1="735" y1="90" x2="735" y2="620"/>
+<line class="ll" x1="890" y1="70" x2="890" y2="620"/>
+
+<g class="m"><line x1="70" y1="130" x2="295" y2="130"/></g><text class="t" x="80" y="124">Open Users page</text>
+<g class="m"><line x1="295" y1="155" x2="495" y2="155"/></g><text class="t" x="300" y="149">GET /join-requests/pending</text>
+<g class="m"><line x1="495" y1="180" x2="735" y2="180"/></g><text class="t" x="500" y="174">Query pending requests (scoped to hostel_id)</text>
+<g class="r"><line x1="735" y1="205" x2="495" y2="205"/></g><text class="t" x="500" y="199">Return list</text>
+<g class="r"><line x1="495" y1="230" x2="295" y2="230"/></g><text class="t" x="300" y="224">Return pending requests</text>
+<g class="r"><line x1="295" y1="255" x2="70" y2="255"/></g><text class="t" x="80" y="249">Display Join Requests section</text>
+
+<g class="m"><line x1="70" y1="285" x2="295" y2="285"/></g><text class="t" x="80" y="279">Click "Approve"</text>
+<g class="m"><line x1="295" y1="310" x2="495" y2="310"/></g><text class="t" x="300" y="304">POST /join-requests/:id/approve</text>
+<path class="m" d="M495,330 h40 v18 h-40"/><text class="t" x="500" y="326">Generate 6-digit code, hash (SHA-256)</text>
+<g class="m"><line x1="495" y1="370" x2="735" y2="370"/></g><text class="t" x="500" y="364">Update status='code_sent', code_hash, expires_at</text>
+<g class="r"><line x1="735" y1="395" x2="495" y2="395"/></g><text class="t" x="500" y="389">Confirm update</text>
+<g class="m"><line x1="495" y1="420" x2="890" y2="420"/></g><text class="t" x="500" y="414">Send join code email to resident</text>
+<g class="r"><line x1="890" y1="445" x2="70" y2="445"/></g><text class="t" x="80" y="439">Deliver join code email (to resident)</text>
+<g class="r"><line x1="495" y1="470" x2="295" y2="470"/></g><text class="t" x="300" y="464">Return success</text>
+<g class="r"><line x1="295" y1="495" x2="70" y2="495"/></g><text class="t" x="80" y="489">Display "Approved - code sent"</text>
+
+<g>
+<text class="t" x="70" y="645" text-anchor="middle">Staff</text>
+<rect class="hdr" x="230" y="605" width="130" height="30"/><text class="t" x="295" y="624" text-anchor="middle">SmartStay Web App</text>
+<rect class="hdr" x="445" y="605" width="100" height="30"/><text class="t" x="495" y="624" text-anchor="middle">Backend</text>
+<text class="t" x="735" y="624" text-anchor="middle">PostgreSQL</text>
+<rect class="hdr" x="840" y="605" width="100" height="30"/><text class="t" x="890" y="624" text-anchor="middle">Email Service</text>
+</g>
+</svg>
