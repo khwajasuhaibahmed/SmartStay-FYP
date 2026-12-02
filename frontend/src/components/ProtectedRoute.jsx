@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { homePath } from "../constants/roles";
-import { getToken, getUser } from "../services/api";
+import { clearSession, getToken, getUser } from "../services/api";
 
 // =========================================================
 // PROTECTED ROUTE
@@ -13,6 +13,13 @@ export default function ProtectedRoute({ children, roles }) {
 
   if (!getToken() || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  // Residents are mobile-only; a stale web session (issued before this
+  // restriction) must not grant web access.
+  if (user.role === "resident") {
+    clearSession();
+    return <Navigate to="/login" replace state={{ residentBlocked: true }} />;
   }
 
   // A temporary password must be changed before anything else.

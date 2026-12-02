@@ -145,6 +145,15 @@ const roomTypeRules = () => [
     .toFloat(),
 ];
 
+const reviewRules = () => [
+  body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5').toInt(),
+  body('comment')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('Comment must be at most 1000 characters'),
+];
+
 module.exports = {
   nameRule,
   emailRule,
@@ -158,4 +167,5 @@ module.exports = {
   idRule,
   statusRule,
   roomTypeRules,
+  reviewRules,
 };

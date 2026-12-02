@@ -7,7 +7,6 @@ const {
   emailRule,
   passwordRule,
   phoneRule,
-  hostelCodeRule,
 } = require('../utils/validators');
 
 const router = express.Router();
@@ -17,7 +16,7 @@ const codeRule = body('code')
   .matches(/^\d{6}$/)
   .withMessage('The code must be 6 digits');
 
-// Public sign-up: Residents only, joining a hostel with its code.
+// Public sign-up: Residents only, joining a hostel picked from the public list.
 router.post(
   '/register',
   [
@@ -25,7 +24,6 @@ router.post(
     emailRule(),
     phoneRule(),
     passwordRule(),
-    hostelCodeRule(),
     body('role')
       .optional()
       .isIn(['resident'])
@@ -35,6 +33,13 @@ router.post(
   ],
   authController.register
 );
+
+// Public: the list of hostels a resident can pick from at sign-up.
+router.get('/hostels', authController.listJoinableHostels);
+
+// Public: a hostel's most recent reviews, so a prospective resident can
+// judge it before signing up.
+router.get('/hostels/:id/reviews', authController.getHostelReviews);
 
 router.post('/login', [emailRule(), passwordRule()], authController.login);
 

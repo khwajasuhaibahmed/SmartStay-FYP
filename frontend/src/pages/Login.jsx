@@ -15,6 +15,9 @@ export default function Login() {
 
   // Message + email passed back after a password reset
   const successMessage = location.state?.message || "";
+  const residentBlockedMessage = location.state?.residentBlocked
+    ? "Residents can only use the SmartStay mobile app. Please download the app to continue."
+    : "";
 
   const [email, setEmail] = useState(location.state?.email || "");
   const [password, setPassword] = useState("");
@@ -117,7 +120,12 @@ export default function Login() {
             </div>
           </div>
 
-          {successMessage && !error && <div className="ss-info">{successMessage}</div>}
+          {residentBlockedMessage && !error && (
+            <div className="ss-info">{residentBlockedMessage}</div>
+          )}
+          {successMessage && !error && !residentBlockedMessage && (
+            <div className="ss-info">{successMessage}</div>
+          )}
           {error && <div className="ss-error">{error}</div>}
 
           <button

@@ -20,6 +20,11 @@ const PURPOSE_TEXT = {
     heading: 'Reset your password',
     line: 'Use this code to set a new password for your SmartStay account.',
   },
+  join_hostel: {
+    subject: 'Your SmartStay hostel join code',
+    heading: "You're approved!",
+    line: 'Use this code in the app to finish joining the hostel you requested.',
+  },
 };
 
 function buildHtml({ name, code, purpose, expiryMinutes }) {
@@ -48,9 +53,13 @@ function buildHtml({ name, code, purpose, expiryMinutes }) {
 async function sendOtpEmail({ to, name, code, purpose, expiryMinutes }) {
   const t = PURPOSE_TEXT[purpose];
 
+  // Always visible in the backend terminal too, even when email is configured
+  // and sent for real — so a demo is never blocked by Gmail spam-filtering
+  // or delivery delay. The email is still sent normally below.
+  console.log(`\n[CODE] ${t.subject} -> ${to}\n[CODE] ${code}\n`);
+
   if (!isConfigured) {
-    // Development mode: no email account set in .env, so show the code in the terminal.
-    console.log(`\n[DEV EMAIL] ${t.subject} -> ${to}\n[DEV EMAIL] Code: ${code}\n`);
+    // Development mode: no email account set in .env.
     return;
   }
 

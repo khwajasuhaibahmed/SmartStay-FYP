@@ -6,6 +6,8 @@ const userRoutes = require('./routes/userRoutes');
 const platformRoutes = require('./routes/platformRoutes');
 const setupRoutes = require('./routes/setupRoutes');
 const roomRoutes = require('./routes/roomRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const joinRequestRoutes = require('./routes/joinRequestRoutes');
 
 const app = express();
 
@@ -30,6 +32,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/platform', platformRoutes);
 app.use('/api/setup', setupRoutes);
 app.use('/api/hostel', roomRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/join-requests', joinRequestRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });

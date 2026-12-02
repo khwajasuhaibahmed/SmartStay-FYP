@@ -43,14 +43,50 @@ async function request(path, { method = "GET", body } = {}) {
 // AUTH
 // =========================================================
 export function loginUser({ email, password }) {
-  return request("/auth/login", { method: "POST", body: { email, password } });
+  return request("/auth/login", { method: "POST", body: { email, password, platform: "mobile" } });
 }
 
-export function registerUser({ fullName, email, phone, password, hostelCode }) {
+export function registerUser({ fullName, email, phone, password }) {
   return request("/auth/register", {
     method: "POST",
-    body: { fullName, email, phone, password, hostelCode },
+    body: { fullName, email, phone, password },
   });
+}
+
+// Hostels a resident can browse after logging in (name, city, rating) —
+// no hostel is chosen at sign-up anymore.
+export function getJoinableHostels() {
+  return request("/auth/hostels");
+}
+
+// A hostel's most recent reviews, so the resident can judge it before
+// requesting to join.
+export function getHostelReviews(hostelId) {
+  return request(`/auth/hostels/${hostelId}/reviews`);
+}
+
+// Resident: rate the hostel they belong to (one review, editable).
+export function submitHostelReview({ rating, comment }) {
+  return request("/reviews", { method: "POST", body: { rating, comment } });
+}
+
+// =========================================================
+// HOSTEL JOIN REQUESTS (resident side)
+// =========================================================
+export function requestToJoinHostel(hostelId) {
+  return request("/join-requests", { method: "POST", body: { hostelId } });
+}
+
+export function getMyJoinRequest() {
+  return request("/join-requests/me");
+}
+
+export function redeemJoinCode(code) {
+  return request("/join-requests/redeem", { method: "POST", body: { code } });
+}
+
+export function getMyHostelReview() {
+  return request("/reviews/me");
 }
 
 export function getMe() {
@@ -61,7 +97,7 @@ export function getMe() {
 // EMAIL VERIFICATION & PASSWORD RESET
 // =========================================================
 export function verifyEmail({ email, code }) {
-  return request("/auth/verify-email", { method: "POST", body: { email, code } });
+  return request("/auth/verify-email", { method: "POST", body: { email, code, platform: "mobile" } });
 }
 
 export function resendVerification(email) {

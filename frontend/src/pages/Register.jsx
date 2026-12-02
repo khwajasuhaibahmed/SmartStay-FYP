@@ -4,7 +4,6 @@ import Logo from "../components/Logo";
 import { registerUser } from "../services/api";
 import {
   checkEmail,
-  checkHostelCode,
   checkName,
   checkPassword,
   checkPhone,
@@ -13,11 +12,12 @@ import "../styles/auth.css";
 
 // =========================================================
 // REGISTER PAGE
+// No hostel is chosen here — after verifying their email and logging in,
+// the resident browses hostels (with reviews) and requests to join one.
 // =========================================================
 export default function Register() {
   const navigate = useNavigate();
 
-  const [hostelCode, setHostelCode] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -35,7 +35,6 @@ export default function Register() {
     setError("");
 
     const fieldError =
-      checkHostelCode(hostelCode) ||
       checkName(fullName, "Full name") ||
       checkEmail(email) ||
       checkPhone(phone) ||
@@ -52,7 +51,6 @@ export default function Register() {
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         password,
-        hostelCode: hostelCode.trim().toUpperCase(),
       });
 
       // Account created — verify the email before first login
@@ -74,23 +72,11 @@ export default function Register() {
         <h1 className="ss-auth-title">Create resident account</h1>
         <p className="ss-auth-sub">
           Staff, Warden or Admin? Your account is created by the hostel
-          administration.
+          administration. After signing up, you'll pick your hostel from a
+          list once you log in.
         </p>
 
         <form onSubmit={handleRegister}>
-          {/* Hostel Code */}
-          <div className="ss-field">
-            <label>Hostel Code</label>
-            <input
-              className="ss-hostel-code"
-              value={hostelCode}
-              onChange={(e) => setHostelCode(e.target.value.toUpperCase())}
-              placeholder="e.g. IGH-4821"
-              autoComplete="off"
-            />
-            <p className="ss-field-hint">Ask your warden for your hostel's code.</p>
-          </div>
-
           {/* Full Name */}
           <div className="ss-field">
             <label>Full Name</label>

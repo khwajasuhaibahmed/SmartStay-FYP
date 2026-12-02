@@ -13,7 +13,6 @@ import { colors, fonts } from "../../constants/theme";
 import { registerUser } from "../../services/api";
 import {
   checkEmail,
-  checkHostelCode,
   checkName,
   checkPassword,
   checkPhone,
@@ -21,11 +20,12 @@ import {
 
 // =========================================================
 // REGISTER PAGE
+// No hostel is chosen here — after verifying their email and logging in,
+// the resident browses hostels (with reviews) and requests to join one.
 // =========================================================
 export default function RegisterNative() {
   const router = useRouter();
 
-  const [hostelCode, setHostelCode] = useState("");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -42,7 +42,6 @@ export default function RegisterNative() {
     setError("");
 
     const fieldError =
-      checkHostelCode(hostelCode) ||
       checkName(fullName, "Full name") ||
       checkEmail(email) ||
       checkPhone(phone) ||
@@ -59,7 +58,6 @@ export default function RegisterNative() {
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         password,
-        hostelCode: hostelCode.trim().toUpperCase(),
       });
 
       // Account created — verify the email before first login
@@ -82,23 +80,9 @@ export default function RegisterNative() {
       <Text style={styles.title}>Create resident account</Text>
       <Text style={styles.subtitle}>
         Staff, Warden or Admin? Your account is created by the hostel
-        administration.
+        administration. After signing up, you'll pick your hostel from a list
+        once you log in.
       </Text>
-
-      {/* Hostel Code */}
-      <View style={styles.field}>
-        <Text style={styles.label}>Hostel Code</Text>
-        <TextInput
-          style={[styles.input, styles.codeText]}
-          value={hostelCode}
-          onChangeText={(t) => setHostelCode(t.toUpperCase())}
-          placeholder="e.g. IGH-4821"
-          placeholderTextColor={colors.textLight}
-          autoCapitalize="characters"
-          autoCorrect={false}
-        />
-        <Text style={styles.hint}>Ask your warden for your hostel's code.</Text>
-      </View>
 
       {/* Full Name */}
       <View style={styles.field}>
@@ -247,7 +231,6 @@ const styles = StyleSheet.create({
     color: colors.textMain,
     backgroundColor: colors.bgInput,
   },
-  codeText: { letterSpacing: 2, fontWeight: "700" },
   hint: { fontFamily: fonts.body, fontSize: 12, color: colors.textLight, marginTop: 6 },
   passwordWrap: { position: "relative" },
   eyeBtn: {

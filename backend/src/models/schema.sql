@@ -46,9 +46,12 @@ CREATE TABLE IF NOT EXISTS users (
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE, -- set for accounts created with a temporary password
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    -- Residents may have hostel_id = NULL until they finish joining one
+    -- (see hostel_join_requests below); every other role must have one.
     CONSTRAINT chk_user_hostel CHECK (
         (role = 'super_admin' AND hostel_id IS NULL) OR
-        (role <> 'super_admin' AND hostel_id IS NOT NULL)
+        (role = 'resident') OR
+        (role NOT IN ('super_admin', 'resident') AND hostel_id IS NOT NULL)
     )
 );
 
@@ -268,6 +271,47 @@ CREATE TABLE IF NOT EXISTS room_change_requests (
 );
 
 -- ---------------------------------------------------------------------------
+-- 5. HOSTEL JOIN REQUESTS
+-- Residents sign up with no hostel at all. They browse hostels (with
+-- reviews), request to join one, a Warden/Admin approves, the system emails
+-- a one-time code, and the resident enters it to finish joining.
+-- ---------------------------------------------------------------------------
+
+CREATE TYPE join_request_status AS ENUM ('pending', 'code_sent', 'completed', 'rejected');
+
+CREATE TABLE IF NOT EXISTS hostel_join_requests (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    hostel_id INTEGER NOT NULL REFERENCES hostels(id) ON DELETE CASCADE,
+    status join_request_status NOT NULL DEFAULT 'pending',
+    code_hash VARCHAR(64),
+    code_expires_at TIMESTAMP,
+    code_attempts SMALLINT NOT NULL DEFAULT 0,
+    approved_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    approved_at TIMESTAMP,
+    completed_at TIMESTAMP
+);
+
+-- ---------------------------------------------------------------------------
+-- 6. HOSTEL REVIEWS
+-- Lets a resident rate the hostel they belong to, so a prospective resident
+-- can compare hostels by reputation (not just name) at sign-up. One review
+-- per resident per hostel (they can edit it, not post many).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS hostel_reviews (
+    id SERIAL PRIMARY KEY,
+    hostel_id INTEGER NOT NULL REFERENCES hostels(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    UNIQUE (hostel_id, user_id)
+);
+
+-- ---------------------------------------------------------------------------
 -- Indexes for the lookups the app actually performs
 -- ---------------------------------------------------------------------------
 
@@ -294,3 +338,5 @@ CREATE INDEX IF NOT EXISTS idx_residents_bed ON residents(bed_id);
 CREATE INDEX IF NOT EXISTS idx_payments_resident ON payments(resident_id);
 CREATE INDEX IF NOT EXISTS idx_complaints_resident ON complaints(resident_id);
 CREATE INDEX IF NOT EXISTS idx_maintenance_room ON maintenance_requests(room_id);
+CREATE INDEX IF NOT EXISTS idx_hostel_reviews_hostel ON hostel_reviews (hostel_id);
+CREATE INDEX IF NOT EXISTS idx_join_requests_hostel ON hostel_join_requests (hostel_id, status);

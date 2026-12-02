@@ -17,6 +17,26 @@ async function codeExists(code) {
   return result.rowCount > 0;
 }
 
+// Hostels a resident can sign up for: name, city and rating summary, never
+// the code (the resident picks by name instead of typing a code), and never
+// a suspended hostel (BR-5: suspended hostels cannot accept sign-ups).
+async function listJoinableHostels() {
+  const result = await pool.query(
+    `SELECT h.id, h.name, h.city,
+            COALESCE(r.avg_rating, 0)::float AS avg_rating,
+            COALESCE(r.review_count, 0)::int AS review_count
+     FROM hostels h
+     LEFT JOIN (
+       SELECT hostel_id, ROUND(AVG(rating)::numeric, 1) AS avg_rating, COUNT(*) AS review_count
+       FROM hostel_reviews
+       GROUP BY hostel_id
+     ) r ON r.hostel_id = h.id
+     WHERE h.status <> 'suspended'
+     ORDER BY h.name ASC`
+  );
+  return result.rows;
+}
+
 // Hostels with their owner and user counts, for the Super Admin panel.
 async function listHostels() {
   const result = await pool.query(
@@ -61,6 +81,7 @@ module.exports = {
   findHostelById,
   findHostelByCode,
   codeExists,
+  listJoinableHostels,
   listHostels,
   createHostel,
   setHostelStatus,

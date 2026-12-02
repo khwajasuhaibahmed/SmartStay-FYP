@@ -65,6 +65,15 @@ async function markUserVerified(id) {
   await pool.query('UPDATE users SET is_verified = TRUE, updated_at = NOW() WHERE id = $1', [id]);
 }
 
+// A resident finishes joining a hostel (redeemed their join code).
+async function setUserHostel(id, hostelId) {
+  const result = await pool.query(
+    'UPDATE users SET hostel_id = $1, updated_at = NOW() WHERE id = $2 RETURNING id',
+    [hostelId, id]
+  );
+  return result.rows[0];
+}
+
 // ---------------------------------------------------------
 // Hostel-scoped queries: a hostel only ever sees its own users.
 // ---------------------------------------------------------
@@ -111,6 +120,7 @@ module.exports = {
   updateUserProfile,
   updateUserPassword,
   markUserVerified,
+  setUserHostel,
   countUsersByRole,
   listUsers,
   setUserActive,

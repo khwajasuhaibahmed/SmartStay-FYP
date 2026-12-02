@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const { validationResult } = require('express-validator');
 const userModel = require('../models/userModel');
 const hostelModel = require('../models/hostelModel');
+const reviewModel = require('../models/reviewModel');
 const auditModel = require('../models/auditModel');
 const generateToken = require('../utils/generateToken');
 const otpModel = require('../models/otpModel');
@@ -19,6 +20,13 @@ const OTP_ERRORS = {
 
 const SUSPENDED_MESSAGE =
   "This hostel's SmartStay account is suspended. Please contact the hostel administration.";
+
+const RESIDENT_WEB_BLOCKED_MESSAGE =
+  'Residents can only use the SmartStay mobile app. Please download the app to continue.';
+
+// Residents are mobile-only; every other role is web-only (enforced in userRoutes/roomRoutes
+// via requireRole, this is the one role that must be blocked from the *web* client instead).
+const isResidentBlockedFromWeb = (user, platform) => user.role === 'resident' && platform === 'web';
 
 // What the client is allowed to see about a user (never the password hash).
 function toSafeUser(user) {
@@ -58,25 +66,52 @@ async function sendCode(user, purpose) {
   return 0;
 }
 
+// Public: the list a resident picks their hostel from at sign-up (name and
+// city only, never the code — see hostelModel.listJoinableHostels).
+async function listJoinableHostels(req, res) {
+  try {
+    const hostels = await hostelModel.listJoinableHostels();
+    return res.json({ hostels });
+  } catch (err) {
+    console.error('ListJoinableHostels error:', err);
+    return res.status(500).json({ message: 'Server error while fetching hostels' });
+  }
+}
+
+// Public: the most recent reviews for one hostel, so a prospective resident
+// can judge it before signing up (not just its name).
+async function getHostelReviews(req, res) {
+  const hostelId = Number(req.params.id);
+  if (!Number.isInteger(hostelId) || hostelId < 1) {
+    return res.status(400).json({ message: 'Invalid hostel id' });
+  }
+
+  try {
+    const hostel = await hostelModel.findHostelById(hostelId);
+    if (!hostel) {
+      return res.status(404).json({ message: 'Hostel not found' });
+    }
+    const reviews = await reviewModel.listReviewsForHostel(hostelId, 5);
+    return res.json({ reviews });
+  } catch (err) {
+    console.error('GetHostelReviews error:', err);
+    return res.status(500).json({ message: 'Server error while fetching reviews' });
+  }
+}
+
 async function register(req, res) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { fullName, email, password, phone, hostelCode } = req.body;
+  const { fullName, email, password, phone } = req.body;
   const finalRole = SELF_SIGNUP_ROLE;
 
   try {
-    // The hostel code links the resident to their hostel.
-    const hostel = await hostelModel.findHostelByCode(hostelCode);
-    if (!hostel) {
-      return res.status(400).json({ message: 'No hostel found with this code. Please check it with your warden.' });
-    }
-    if (hostel.status === 'suspended') {
-      return res.status(403).json({ message: SUSPENDED_MESSAGE });
-    }
-
+    // No hostel at sign-up: the resident browses and requests one after
+    // logging in (see joinRequestController). Account starts with hostel_id
+    // = NULL, allowed only for the resident role (chk_user_hostel).
     const existing = await userModel.findUserByEmail(email);
     if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists' });
@@ -89,7 +124,7 @@ async function register(req, res) {
       passwordHash,
       role: finalRole,
       phone,
-      hostelId: hostel.id,
+      hostelId: null,
     });
     const user = { id: created.id, email, full_name: fullName };
 
@@ -123,7 +158,7 @@ async function login(req, res) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { email, password } = req.body;
+  const { email, password, platform } = req.body;
 
   try {
     const user = await userModel.findUserByEmail(email);
@@ -144,6 +179,10 @@ async function login(req, res) {
 
     if (isHostelSuspended(user)) {
       return res.status(403).json({ message: SUSPENDED_MESSAGE });
+    }
+
+    if (isResidentBlockedFromWeb(user, platform)) {
+      return res.status(403).json({ message: RESIDENT_WEB_BLOCKED_MESSAGE });
     }
 
     if (!user.is_verified) {
@@ -247,7 +286,7 @@ async function verifyEmail(req, res) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { email, code } = req.body;
+  const { email, code, platform } = req.body;
 
   try {
     const user = await userModel.findUserByEmail(email);
@@ -274,6 +313,10 @@ async function verifyEmail(req, res) {
 
     if (isHostelSuspended(user)) {
       return res.status(403).json({ message: SUSPENDED_MESSAGE });
+    }
+
+    if (isResidentBlockedFromWeb(user, platform)) {
+      return res.status(403).json({ message: RESIDENT_WEB_BLOCKED_MESSAGE });
     }
 
     // Verified: log the user straight in.
@@ -372,6 +415,8 @@ async function resetPassword(req, res) {
 }
 
 module.exports = {
+  listJoinableHostels,
+  getHostelReviews,
   register,
   login,
   getMe,
