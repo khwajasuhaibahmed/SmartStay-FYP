@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { KeyRound } from "lucide-react";
 import Logo from "../components/Logo";
 import { forgotPassword } from "../services/api";
 import { checkEmail } from "../utils/validation";
@@ -42,7 +43,7 @@ export default function ForgotPassword() {
           <span className="sb-brand">SmartStay</span>
         </div>
 
-        <div className="ss-auth-icon">🔑</div>
+        <div className="ss-auth-icon"><KeyRound size={28} /></div>
         <h1 className="ss-auth-title">Forgot password?</h1>
         <p className="ss-auth-sub">
           Enter your account email and we'll send you a 6-digit code to reset your

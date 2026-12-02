@@ -1,4 +1,24 @@
 import { useEffect, useState } from "react";
+import {
+  KeyRound,
+  Sparkles,
+  Pencil,
+  Lock,
+  Mail,
+  Building2,
+  CheckCircle2,
+  Ban,
+  Hourglass,
+  Plus,
+  Home,
+  Trash2,
+  DoorOpen,
+  RefreshCw,
+  BedDouble,
+  Tag,
+  Coins,
+  Circle,
+} from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import { initials } from "../constants/roles";
 import { getActivityLog } from "../services/api";
@@ -7,35 +27,35 @@ import { getActivityLog } from "../services/api";
 // ACTION BADGES
 // =========================================================
 const actionConfig = {
-  LOGIN: { label: "Login", icon: "🔑", className: "indigo" },
-  REGISTER: { label: "Registered", icon: "✨", className: "green" },
-  PROFILE_UPDATE: { label: "Profile Updated", icon: "✏️", className: "cyan" },
-  PASSWORD_CHANGE: { label: "Password Changed", icon: "🔒", className: "amber" },
-  PASSWORD_RESET: { label: "Password Reset", icon: "🔑", className: "amber" },
-  EMAIL_VERIFIED: { label: "Email Verified", icon: "✉️", className: "green" },
-  HOSTEL_CREATED: { label: "Hostel Created", icon: "🏢", className: "indigo" },
-  HOSTEL_ACTIVATED: { label: "Hostel Activated", icon: "✅", className: "green" },
-  HOSTEL_SUSPENDED: { label: "Hostel Suspended", icon: "⛔", className: "red" },
-  HOSTEL_TRIAL: { label: "Set to Free Trial", icon: "⏳", className: "amber" },
-  USER_CREATED: { label: "User Added", icon: "➕", className: "indigo" },
-  USER_ACTIVATED: { label: "User Activated", icon: "✅", className: "green" },
-  USER_DEACTIVATED: { label: "User Deactivated", icon: "⛔", className: "red" },
-  BRANCH_CREATED: { label: "Branch Added", icon: "🏠", className: "green" },
-  BRANCH_UPDATED: { label: "Branch Updated", icon: "✏️", className: "cyan" },
-  BRANCH_DELETED: { label: "Branch Deleted", icon: "🗑️", className: "red" },
-  FLOOR_CREATED: { label: "Floor Added", icon: "🏢", className: "green" },
-  FLOOR_DELETED: { label: "Floor Deleted", icon: "🗑️", className: "red" },
-  ROOM_CREATED: { label: "Room Added", icon: "🚪", className: "green" },
-  ROOM_UPDATED: { label: "Room Updated", icon: "✏️", className: "cyan" },
-  ROOM_DELETED: { label: "Room Deleted", icon: "🗑️", className: "red" },
-  ROOM_STATUS: { label: "Room Status", icon: "🔄", className: "amber" },
-  BED_ADDED: { label: "Bed Added", icon: "🛏️", className: "green" },
-  BED_DELETED: { label: "Bed Removed", icon: "🗑️", className: "red" },
-  BED_STATUS: { label: "Bed Status", icon: "🔄", className: "amber" },
-  ROOM_TYPE_CREATED: { label: "Room Type Added", icon: "🏷️", className: "green" },
-  ROOM_TYPE_UPDATED: { label: "Room Type Updated", icon: "✏️", className: "cyan" },
-  ROOM_TYPE_DELETED: { label: "Room Type Deleted", icon: "🗑️", className: "red" },
-  RENT_UPDATED: { label: "Rent Changed", icon: "💰", className: "indigo" },
+  LOGIN: { label: "Login", icon: KeyRound, className: "indigo" },
+  REGISTER: { label: "Registered", icon: Sparkles, className: "green" },
+  PROFILE_UPDATE: { label: "Profile Updated", icon: Pencil, className: "cyan" },
+  PASSWORD_CHANGE: { label: "Password Changed", icon: Lock, className: "amber" },
+  PASSWORD_RESET: { label: "Password Reset", icon: KeyRound, className: "amber" },
+  EMAIL_VERIFIED: { label: "Email Verified", icon: Mail, className: "green" },
+  HOSTEL_CREATED: { label: "Hostel Created", icon: Building2, className: "indigo" },
+  HOSTEL_ACTIVATED: { label: "Hostel Activated", icon: CheckCircle2, className: "green" },
+  HOSTEL_SUSPENDED: { label: "Hostel Suspended", icon: Ban, className: "red" },
+  HOSTEL_TRIAL: { label: "Set to Free Trial", icon: Hourglass, className: "amber" },
+  USER_CREATED: { label: "User Added", icon: Plus, className: "indigo" },
+  USER_ACTIVATED: { label: "User Activated", icon: CheckCircle2, className: "green" },
+  USER_DEACTIVATED: { label: "User Deactivated", icon: Ban, className: "red" },
+  BRANCH_CREATED: { label: "Branch Added", icon: Home, className: "green" },
+  BRANCH_UPDATED: { label: "Branch Updated", icon: Pencil, className: "cyan" },
+  BRANCH_DELETED: { label: "Branch Deleted", icon: Trash2, className: "red" },
+  FLOOR_CREATED: { label: "Floor Added", icon: Building2, className: "green" },
+  FLOOR_DELETED: { label: "Floor Deleted", icon: Trash2, className: "red" },
+  ROOM_CREATED: { label: "Room Added", icon: DoorOpen, className: "green" },
+  ROOM_UPDATED: { label: "Room Updated", icon: Pencil, className: "cyan" },
+  ROOM_DELETED: { label: "Room Deleted", icon: Trash2, className: "red" },
+  ROOM_STATUS: { label: "Room Status", icon: RefreshCw, className: "amber" },
+  BED_ADDED: { label: "Bed Added", icon: BedDouble, className: "green" },
+  BED_DELETED: { label: "Bed Removed", icon: Trash2, className: "red" },
+  BED_STATUS: { label: "Bed Status", icon: RefreshCw, className: "amber" },
+  ROOM_TYPE_CREATED: { label: "Room Type Added", icon: Tag, className: "green" },
+  ROOM_TYPE_UPDATED: { label: "Room Type Updated", icon: Pencil, className: "cyan" },
+  ROOM_TYPE_DELETED: { label: "Room Type Deleted", icon: Trash2, className: "red" },
+  RENT_UPDATED: { label: "Rent Changed", icon: Coins, className: "indigo" },
 };
 
 const timeAgo = (date) => {
@@ -116,7 +136,7 @@ export default function Activity() {
               filteredLogs.map((log) => {
                 const a = actionConfig[log.action] || {
                   label: log.action,
-                  icon: "•",
+                  icon: Circle,
                   className: "indigo",
                 };
                 return (
@@ -136,7 +156,7 @@ export default function Activity() {
                     </td>
                     <td>
                       <span className={`badge ${a.className}`}>
-                        {a.icon} {a.label}
+                        <a.icon size={14} /> {a.label}
                       </span>
                     </td>
                     <td className="cell-muted">{log.details || "—"}</td>

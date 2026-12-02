@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Rocket } from "lucide-react";
 import Logo from "../components/Logo";
 import { getSetupStatus, runSetup, saveToken, saveUser } from "../services/api";
 import { checkEmail, checkName, checkPassword } from "../utils/validation";
@@ -69,7 +70,7 @@ export default function Setup() {
           <span className="sb-brand">SmartStay</span>
         </div>
 
-        <div className="ss-auth-icon">🚀</div>
+        <div className="ss-auth-icon"><Rocket size={28} /></div>
         <h1 className="ss-auth-title">Set up SmartStay</h1>
         <p className="ss-auth-sub">
           Create the SmartStay Super Admin account. This page appears only once, on

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import AuthLayout from "../../components/AuthLayout";
 import { colors, fonts } from "../../constants/theme";
 import {
@@ -85,7 +86,7 @@ export default function VerifyEmailNative() {
   return (
     <AuthLayout>
       <View style={styles.iconBox}>
-        <Text style={styles.icon}>✉️</Text>
+        <Feather name="mail" size={28} color={colors.primary || "#059669"} />
       </View>
 
       <Text style={styles.title}>Verify your email</Text>

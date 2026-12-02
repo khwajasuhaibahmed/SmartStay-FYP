@@ -9,6 +9,23 @@ export const statusConfig = {
 };
 
 // =========================================================
+// Common room type names, offered as a dropdown so names stay
+// consistent across the hostel instead of free-typed each time.
+// =========================================================
+export const ROOM_TYPE_NAME_PRESETS = [
+  "Single",
+  "Double Sharing",
+  "Triple Sharing",
+  "Quad Sharing",
+  "Five Sharing",
+  "Six Sharing",
+  "Dormitory",
+  "Deluxe Single",
+  "Deluxe Double",
+  "Economy Sharing",
+];
+
+// =========================================================
 // FACILITIES a room type can offer (backend checks the same list)
 // =========================================================
 export const FACILITIES = [

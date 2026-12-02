@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Lock } from "lucide-react";
 import Logo from "../components/Logo";
 import { forgotPassword, resetPassword } from "../services/api";
 import { checkPassword } from "../utils/validation";
@@ -73,7 +74,7 @@ export default function ResetPassword() {
           <span className="sb-brand">SmartStay</span>
         </div>
 
-        <div className="ss-auth-icon">🔒</div>
+        <div className="ss-auth-icon"><Lock size={28} /></div>
         <h1 className="ss-auth-title">Set a new password</h1>
         <p className="ss-auth-sub">
           If <strong>{email || "your email"}</strong> has an account, we sent it a

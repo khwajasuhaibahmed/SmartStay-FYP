@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Building2, CheckCircle2, Hourglass, Ban } from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import { createHostel, getHostels, setHostelStatus } from "../services/api";
 import { checkEmail, checkName, checkPhone } from "../utils/validation";
@@ -94,7 +95,7 @@ export default function Platform() {
   // SUSPEND / ACTIVATE
   // =========================================================
   const handleStatus = async (hostel, status) => {
-    const action = status === "suspended" ? "suspend" : "activate";
+    const action = status === "suspended" ? "suspend" : status === "trial" ? "move to trial" : "activate";
     const warning =
       status === "suspended" ? " All of its users will be logged out and blocked." : "";
     if (!window.confirm(`Are you sure you want to ${action} ${hostel.name}?${warning}`)) return;
@@ -113,11 +114,10 @@ export default function Platform() {
   };
 
   const kpis = [
-    { title: "Total Hostels", value: stats?.total, icon: "🏢", color: "blue", status: "all", link: "View all hostels" },
-    { title: "Active", value: stats?.active, icon: "✅", color: "emerald", status: "active", link: "View active hostels" },
-    { title: "On Free Trial", value: stats?.trial, icon: "⏳", color: "amber", status: "trial", link: "View trial hostels" },
-    { title: "Suspended", value: stats?.suspended, icon: "⛔", color: "rose", status: "suspended", link: "View suspended hostels" },
-    { title: "Total Users", value: stats?.users, icon: "👥", color: "cyan", status: "all", link: "View users per hostel" },
+    { title: "Total Hostels", value: stats?.total, icon: Building2, color: "blue", status: "all", link: "View all hostels" },
+    { title: "Active", value: stats?.active, icon: CheckCircle2, color: "emerald", status: "active", link: "View active hostels" },
+    { title: "On Free Trial", value: stats?.trial, icon: Hourglass, color: "amber", status: "trial", link: "View trial hostels" },
+    { title: "Suspended", value: stats?.suspended, icon: Ban, color: "rose", status: "suspended", link: "View suspended hostels" },
   ];
 
   const filteredHostels =
@@ -151,7 +151,7 @@ export default function Platform() {
           <div key={k.title} className="kpi clickable" onClick={() => handleKpiClick(k.status)}>
             <div className="kpi-top">
               <div className="kpi-title">{k.title}</div>
-              <div className={`kpi-icon ${k.color}`}>{k.icon}</div>
+              <div className={`kpi-icon ${k.color}`}><k.icon size={18} /></div>
             </div>
             <div className="kpi-value">{k.value ?? "—"}</div>
             <div className="kpi-link">{k.link} →</div>
@@ -300,6 +300,15 @@ export default function Platform() {
                   </td>
                   <td>
                     <div className="action-group">
+                      {h.status !== "trial" && (
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => handleStatus(h, "trial")}
+                          disabled={updatingId === h.id}
+                        >
+                          Move to Trial
+                        </button>
+                      )}
                       {h.status !== "active" && (
                         <button
                           className="btn btn-secondary btn-sm"

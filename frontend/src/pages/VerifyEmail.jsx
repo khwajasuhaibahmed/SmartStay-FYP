@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Mail } from "lucide-react";
 import Logo from "../components/Logo";
 import { homePath } from "../constants/roles";
 import { resendVerification, saveToken, saveUser, verifyEmail } from "../services/api";
@@ -73,7 +74,7 @@ export default function VerifyEmail() {
           <span className="sb-brand">SmartStay</span>
         </div>
 
-        <div className="ss-auth-icon">✉️</div>
+        <div className="ss-auth-icon"><Mail size={28} /></div>
         <h1 className="ss-auth-title">Verify your email</h1>
         <p className="ss-auth-sub">
           We sent a 6-digit code to <strong>{email || "your email"}</strong>. Enter it

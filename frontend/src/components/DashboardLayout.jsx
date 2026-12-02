@@ -69,7 +69,7 @@ export default function DashboardLayout({ title, children }) {
                 to={item.path}
                 className={({ isActive }) => `sb-item ${isActive ? "active" : ""}`}
               >
-                <span className="sb-icon">{item.icon}</span>
+                <span className="sb-icon"><item.icon size={18} /></span>
                 {item.label}
               </NavLink>
             ) : (
@@ -78,7 +78,7 @@ export default function DashboardLayout({ title, children }) {
                 className="sb-item disabled"
                 title="Coming in the next module"
               >
-                <span className="sb-icon">{item.icon}</span>
+                <span className="sb-icon"><item.icon size={18} /></span>
                 {item.label}
                 <span className="sb-soon">Soon</span>
               </div>

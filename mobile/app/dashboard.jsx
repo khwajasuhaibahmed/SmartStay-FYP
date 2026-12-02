@@ -4,17 +4,21 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
 import Logo from "../components/Logo";
 import { colors, fonts, roleThemes } from "../constants/theme";
 import {
   clearSession,
   getMe,
+  getMyHostelReview,
   getUser,
   saveUser,
+  submitHostelReview,
 } from "../services/api";
 
 // =========================================================
@@ -24,17 +28,17 @@ const roleConfig = {
   staff: {
     label: "Staff",
     upcoming: [
-      { icon: "💬", text: "Pick up complaints assigned to you" },
-      { icon: "🔧", text: "Update maintenance task status" },
-      { icon: "📋", text: "View your task history" },
+      { icon: "message-circle", text: "Pick up complaints assigned to you" },
+      { icon: "tool", text: "Update maintenance task status" },
+      { icon: "clipboard", text: "View your task history" },
     ],
   },
   resident: {
     label: "Resident",
     upcoming: [
-      { icon: "🏠", text: "View your room, bed and dues" },
-      { icon: "📝", text: "Submit complaints and maintenance requests" },
-      { icon: "🤝", text: "Fill the roommate preference questionnaire" },
+      { icon: "home", text: "View your room, bed and dues" },
+      { icon: "file-text", text: "Submit complaints and maintenance requests" },
+      { icon: "users", text: "Fill the roommate preference questionnaire" },
     ],
   },
 };
@@ -46,6 +50,10 @@ export default function DashboardNative() {
   const router = useRouter();
 
   const [user, setUser] = useState(null);
+  const [myRating, setMyRating] = useState(0);
+  const [myComment, setMyComment] = useState("");
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewMessage, setReviewMessage] = useState("");
 
   const currentRole = roleConfig[user?.role] || roleConfig.resident;
   const theme = roleThemes[user?.role] || roleThemes.resident;
@@ -56,11 +64,44 @@ export default function DashboardNative() {
 
     getMe()
       .then(async (data) => {
+        // A resident with no hostel yet picks one on a separate screen.
+        if (data.user.role === "resident" && !data.user.hostel_id) {
+          await saveUser(data.user);
+          router.replace("/choose-hostel");
+          return;
+        }
         setUser(data.user);
         await saveUser(data.user);
       })
       .catch(() => handleLogout());
   }, []);
+
+  // Residents can rate their hostel; pre-fill their existing review if any.
+  useEffect(() => {
+    if (user?.role !== "resident" || !user?.hostel_id) return;
+    getMyHostelReview()
+      .then((data) => {
+        if (data.review) {
+          setMyRating(data.review.rating);
+          setMyComment(data.review.comment || "");
+        }
+      })
+      .catch(() => {});
+  }, [user?.role]);
+
+  const handleSubmitReview = async () => {
+    if (myRating < 1) return setReviewMessage("Please pick a star rating first.");
+    setReviewSaving(true);
+    setReviewMessage("");
+    try {
+      await submitHostelReview({ rating: myRating, comment: myComment.trim() });
+      setReviewMessage("Thanks for your review!");
+    } catch (err) {
+      setReviewMessage(err.message || "Could not save your review");
+    } finally {
+      setReviewSaving(false);
+    }
+  };
 
   const handleLogout = async () => {
     await clearSession();
@@ -130,6 +171,44 @@ export default function DashboardNative() {
           ))}
         </View>
 
+        {/* Rate Your Hostel (Resident only) */}
+        {user.role === "resident" && (
+          <View style={styles.card}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Rate Your Hostel</Text>
+            </View>
+            <View style={styles.starPicker}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <TouchableOpacity key={n} onPress={() => setMyRating(n)}>
+                  <Feather
+                    name="star"
+                    size={28}
+                    color={n <= myRating ? "#F59E0B" : colors.borderLight}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TextInput
+              style={styles.reviewInput}
+              value={myComment}
+              onChangeText={setMyComment}
+              placeholder="Tell future residents what it's like here (optional)"
+              placeholderTextColor={colors.textLight}
+              multiline
+            />
+            {reviewMessage ? <Text style={styles.reviewMessage}>{reviewMessage}</Text> : null}
+            <TouchableOpacity
+              style={[styles.button, reviewSaving && { opacity: 0.6 }]}
+              onPress={handleSubmitReview}
+              disabled={reviewSaving}
+            >
+              <Text style={styles.buttonText}>
+                {reviewSaving ? "Saving..." : "Submit Review"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {/* Coming Up Next */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -137,7 +216,7 @@ export default function DashboardNative() {
           </View>
           {currentRole.upcoming.map((item) => (
             <View key={item.text} style={[styles.taskRow, { backgroundColor: theme.bg }]}>
-              <Text style={styles.taskIcon}>{item.icon}</Text>
+              <Feather name={item.icon} size={18} color={colors.textMuted || "#64748B"} style={styles.taskIcon} />
               <Text style={styles.taskText}>{item.text}</Text>
               <View style={[styles.badge, styles.badgeAmber]}>
                 <Text style={[styles.badgeText, { color: colors.amber }]}>Soon</Text>
@@ -256,4 +335,34 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textMain,
   },
+
+  starPicker: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  reviewInput: {
+    fontFamily: fonts.body,
+    minHeight: 72,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: colors.textMain,
+    backgroundColor: colors.bgInput,
+    textAlignVertical: "top",
+    marginBottom: 12,
+  },
+  reviewMessage: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
+    color: colors.primaryHover,
+    marginBottom: 12,
+  },
+  button: {
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: colors.primary,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: { fontFamily: fonts.displayBold, color: "#fff", fontSize: 15 },
 });

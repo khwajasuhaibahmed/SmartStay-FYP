@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { LockKeyhole } from "lucide-react";
 import Logo from "../components/Logo";
 import { homePath } from "../constants/roles";
 import { changePassword, clearSession, getUser, saveUser } from "../services/api";
@@ -58,7 +59,7 @@ export default function ChangePassword() {
           <span className="sb-brand">SmartStay</span>
         </div>
 
-        <div className="ss-auth-icon">🔐</div>
+        <div className="ss-auth-icon"><LockKeyhole size={28} /></div>
         <h1 className="ss-auth-title">Choose a new password</h1>
         <p className="ss-auth-sub">
           Welcome{user?.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}! You

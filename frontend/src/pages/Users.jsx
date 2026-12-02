@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Search, UserPlus } from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import { initials } from "../constants/roles";
-import { addUser, getUser, getUsers, setUserStatus } from "../services/api";
+import {
+  addUser,
+  approveJoinRequest,
+  getPendingJoinRequests,
+  getUser,
+  getUsers,
+  rejectJoinRequest,
+  setUserStatus,
+} from "../services/api";
 import { checkEmail, checkName, checkPhone } from "../utils/validation";
 
 // =========================================================
@@ -38,6 +47,12 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
 
+  // Pending join requests: residents who picked this hostel and are
+  // waiting for a Warden/Admin to approve them.
+  const [joinRequests, setJoinRequests] = useState([]);
+  const [joinRequestsError, setJoinRequestsError] = useState("");
+  const [joinRequestBusyId, setJoinRequestBusyId] = useState(null);
+
   // Role filter lives in the URL (/users?role=warden) so dashboard cards can link to it
   const roleParam = searchParams.get("role");
   const roleFilter = isAdmin && roleBadge[roleParam] ? roleParam : "all";
@@ -59,6 +74,45 @@ export default function Users() {
       .catch((err) => setError(err.message || "Could not load users"))
       .finally(() => setLoading(false));
   }, []);
+
+  const loadJoinRequests = () =>
+    getPendingJoinRequests()
+      .then((data) => setJoinRequests(data.requests))
+      .catch((err) => setJoinRequestsError(err.message || "Could not load join requests"));
+
+  useEffect(() => {
+    loadJoinRequests();
+  }, []);
+
+  // =========================================================
+  // JOIN REQUESTS: APPROVE / REJECT
+  // =========================================================
+  const handleApproveRequest = async (request) => {
+    setJoinRequestsError("");
+    setJoinRequestBusyId(request.id);
+    try {
+      await approveJoinRequest(request.id);
+      setJoinRequests((prev) => prev.filter((r) => r.id !== request.id));
+    } catch (err) {
+      setJoinRequestsError(err.message || "Could not approve this request");
+    } finally {
+      setJoinRequestBusyId(null);
+    }
+  };
+
+  const handleRejectRequest = async (request) => {
+    if (!window.confirm(`Reject ${request.full_name}'s request to join?`)) return;
+    setJoinRequestsError("");
+    setJoinRequestBusyId(request.id);
+    try {
+      await rejectJoinRequest(request.id);
+      setJoinRequests((prev) => prev.filter((r) => r.id !== request.id));
+    } catch (err) {
+      setJoinRequestsError(err.message || "Could not reject this request");
+    } finally {
+      setJoinRequestBusyId(null);
+    }
+  };
 
   // =========================================================
   // ADD USER
@@ -144,6 +198,62 @@ export default function Users() {
         </button>
       </div>
 
+      {/* Join Requests: residents who picked this hostel on the mobile app */}
+      {(joinRequests.length > 0 || joinRequestsError) && (
+        <div className="bento-card mb-6">
+          <div className="card-header">
+            <div>
+              <div className="card-title">
+                Join Requests
+                {joinRequests.length > 0 && (
+                  <span className="badge amber" style={{ marginLeft: 8 }}>
+                    {joinRequests.length} pending
+                  </span>
+                )}
+              </div>
+              <p className="card-text form-intro">
+                Residents who picked this hostel from the mobile app. Approving emails
+                them a code to finish joining.
+              </p>
+            </div>
+          </div>
+
+          {joinRequestsError && <div className="form-error">{joinRequestsError}</div>}
+
+          {joinRequests.map((r) => (
+            <div key={r.id} className="task-row">
+              <div className="task-icon">
+                <UserPlus size={18} />
+              </div>
+              <div className="task-text">
+                <div className="cell-title">{r.full_name}</div>
+                <div className="cell-sub">
+                  {r.email}
+                  {r.phone ? ` · ${r.phone}` : ""} · requested{" "}
+                  {new Date(r.created_at).toLocaleDateString("en-GB")}
+                </div>
+              </div>
+              <div className="action-group">
+                <button
+                  className="btn btn-primary btn-sm"
+                  onClick={() => handleApproveRequest(r)}
+                  disabled={joinRequestBusyId === r.id}
+                >
+                  {joinRequestBusyId === r.id ? "Saving..." : "Approve"}
+                </button>
+                <button
+                  className="btn btn-danger btn-sm"
+                  onClick={() => handleRejectRequest(r)}
+                  disabled={joinRequestBusyId === r.id}
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Add User Form */}
       {showForm && (
         <form className="bento-card mb-6" onSubmit={handleAddUser}>
@@ -152,8 +262,8 @@ export default function Users() {
               <div className="card-title">{isAdmin ? "Add a user" : "Add a staff member"}</div>
               <p className="card-text form-intro">
                 They will get an email with a temporary password and must choose their
-                own password when they first log in. Residents join with the hostel code
-                instead.
+                own password when they first log in. Residents instead request to join
+                from the mobile app — see Join Requests below.
               </p>
             </div>
           </div>
@@ -223,7 +333,7 @@ export default function Users() {
       {/* Filters */}
       <div className="toolbar">
         <div className="search-input">
-          <span>🔍</span>
+          <span><Search size={16} /></span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}

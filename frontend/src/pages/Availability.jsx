@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BedDouble, CheckCircle2, User, Pin, Wrench } from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import { floorName } from "../constants/rooms";
 import { getAvailability } from "../services/api";
@@ -9,6 +10,7 @@ import { getAvailability } from "../services/api";
 export default function Availability() {
   const [floors, setFloors] = useState([]);
   const [branchFilter, setBranchFilter] = useState("all");
+  const [highlight, setHighlight] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -34,12 +36,17 @@ export default function Availability() {
   const total = (key) => shown.reduce((sum, f) => sum + f[key], 0);
 
   const kpis = [
-    { title: "Total Beds", value: total("beds"), icon: "🛏️", color: "blue" },
-    { title: "Available", value: total("available"), icon: "✅", color: "emerald" },
-    { title: "Occupied", value: total("occupied"), icon: "👤", color: "cyan" },
-    { title: "Reserved", value: total("reserved"), icon: "📌", color: "amber" },
-    { title: "Under Maintenance", value: total("maintenance"), icon: "🔧", color: "rose" },
+    { title: "Total Beds", value: total("beds"), icon: BedDouble, color: "blue", key: "beds" },
+    { title: "Available", value: total("available"), icon: CheckCircle2, color: "emerald", key: "available" },
+    { title: "Occupied", value: total("occupied"), icon: User, color: "cyan", key: "occupied" },
+    { title: "Reserved", value: total("reserved"), icon: Pin, color: "amber", key: "reserved" },
+    { title: "Under Maintenance", value: total("maintenance"), icon: Wrench, color: "rose", key: "maintenance" },
   ];
+
+  const handleKpiClick = (key) => {
+    setHighlight((prev) => (prev === key ? null : key));
+    document.getElementById("availability-table")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <DashboardLayout title="Availability">
@@ -56,12 +63,17 @@ export default function Availability() {
       {/* KPI Cards */}
       <div className="kpi-grid">
         {kpis.map((k) => (
-          <div key={k.title} className="kpi">
+          <div
+            key={k.title}
+            className={`kpi clickable ${highlight === k.key ? "kpi-active" : ""}`}
+            onClick={() => handleKpiClick(k.key)}
+          >
             <div className="kpi-top">
               <div className="kpi-title">{k.title}</div>
-              <div className={`kpi-icon ${k.color}`}>{k.icon}</div>
+              <div className={`kpi-icon ${k.color}`}><k.icon size={18} /></div>
             </div>
             <div className="kpi-value">{loading ? "—" : k.value}</div>
+            <div className="kpi-link">{highlight === k.key ? "Clear highlight" : "Highlight column"} →</div>
           </div>
         ))}
       </div>
@@ -92,17 +104,17 @@ export default function Availability() {
       {error && <div className="form-error">{error}</div>}
 
       {/* Floor-wise Table */}
-      <div className="table-card">
+      <div className="table-card" id="availability-table">
         <table>
           <thead>
             <tr>
               <th>Floor</th>
               <th>Rooms</th>
-              <th>Beds</th>
-              <th>Available</th>
-              <th>Occupied</th>
-              <th>Reserved</th>
-              <th>Maintenance</th>
+              <th className={highlight === "beds" ? "col-highlight" : ""}>Beds</th>
+              <th className={highlight === "available" ? "col-highlight" : ""}>Available</th>
+              <th className={highlight === "occupied" ? "col-highlight" : ""}>Occupied</th>
+              <th className={highlight === "reserved" ? "col-highlight" : ""}>Reserved</th>
+              <th className={highlight === "maintenance" ? "col-highlight" : ""}>Maintenance</th>
               <th>Occupancy</th>
             </tr>
           </thead>
@@ -129,17 +141,17 @@ export default function Availability() {
                       <div className="cell-sub">{f.branch_name}</div>
                     </td>
                     <td className="cell-muted">{f.rooms}</td>
-                    <td className="cell-muted">{f.beds}</td>
-                    <td>
+                    <td className={`cell-muted ${highlight === "beds" ? "col-highlight" : ""}`}>{f.beds}</td>
+                    <td className={highlight === "available" ? "col-highlight" : ""}>
                       <span className="badge green">{f.available}</span>
                     </td>
-                    <td>
+                    <td className={highlight === "occupied" ? "col-highlight" : ""}>
                       <span className="badge indigo">{f.occupied}</span>
                     </td>
-                    <td>
+                    <td className={highlight === "reserved" ? "col-highlight" : ""}>
                       <span className="badge amber">{f.reserved}</span>
                     </td>
-                    <td>
+                    <td className={highlight === "maintenance" ? "col-highlight" : ""}>
                       <span className="badge red">{f.maintenance}</span>
                     </td>
                     <td>

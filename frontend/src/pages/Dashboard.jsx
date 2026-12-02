@@ -1,5 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  Plus,
+  Home,
+  Tag,
+  ClipboardList,
+  Clock,
+  BedDouble,
+  CreditCard,
+  MessageSquare,
+  Wrench,
+  User,
+  FileText,
+  Handshake,
+  Users,
+  Shield,
+  Building2,
+} from "lucide-react";
 import DashboardLayout from "../components/DashboardLayout";
 import { roleConfig } from "../constants/roles";
 import { getUser, getUserStats } from "../services/api";
@@ -11,47 +28,47 @@ const roleContent = {
   admin: {
     showStats: true,
     quickActions: [
-      { icon: "➕", text: "Add a user (admin, warden or staff)", path: "/users?add=1" },
-      { icon: "🏠", text: "Set up branches, floors, rooms and beds", path: "/rooms" },
-      { icon: "🏷️", text: "Room types and rent packages", path: "/room-types" },
-      { icon: "📋", text: "Floor-wise availability", path: "/availability" },
-      { icon: "🕒", text: "View activity log", path: "/activity" },
+      { icon: Plus, text: "Add a user (admin, warden or staff)", path: "/users?add=1" },
+      { icon: Home, text: "Set up branches, floors, rooms and beds", path: "/rooms" },
+      { icon: Tag, text: "Room types and rent packages", path: "/room-types" },
+      { icon: ClipboardList, text: "Floor-wise availability", path: "/availability" },
+      { icon: Clock, text: "View activity log", path: "/activity" },
     ],
     upcoming: [
-      { icon: "🛏️", text: "Assign residents to beds (check-in / check-out)" },
-      { icon: "💳", text: "Onboard residents and record payments" },
-      { icon: "💬", text: "Track and assign complaints" },
+      { icon: BedDouble, text: "Assign residents to beds (check-in / check-out)" },
+      { icon: CreditCard, text: "Onboard residents and record payments" },
+      { icon: MessageSquare, text: "Track and assign complaints" },
     ],
   },
   warden: {
     showStats: true,
     quickActions: [
-      { icon: "➕", text: "Add a staff member", path: "/users?add=1" },
-      { icon: "🏠", text: "Update room and bed status", path: "/rooms" },
-      { icon: "📋", text: "Floor-wise availability", path: "/availability" },
-      { icon: "🔧", text: "View staff", path: "/users" },
+      { icon: Plus, text: "Add a staff member", path: "/users?add=1" },
+      { icon: Home, text: "Update room and bed status", path: "/rooms" },
+      { icon: ClipboardList, text: "Floor-wise availability", path: "/availability" },
+      { icon: Wrench, text: "View staff", path: "/users" },
     ],
     upcoming: [
-      { icon: "🛏️", text: "Assign residents to vacant beds" },
-      { icon: "💳", text: "Collect rent and track outstanding dues" },
-      { icon: "💬", text: "Review and assign resident complaints" },
+      { icon: BedDouble, text: "Assign residents to vacant beds" },
+      { icon: CreditCard, text: "Collect rent and track outstanding dues" },
+      { icon: MessageSquare, text: "Review and assign resident complaints" },
     ],
   },
   staff: {
     showStats: false,
-    quickActions: [{ icon: "👤", text: "Edit my profile", path: "/profile" }],
+    quickActions: [{ icon: User, text: "Edit my profile", path: "/profile" }],
     upcoming: [
-      { icon: "💬", text: "Pick up complaints assigned to you" },
-      { icon: "🔧", text: "Update maintenance task status" },
+      { icon: MessageSquare, text: "Pick up complaints assigned to you" },
+      { icon: Wrench, text: "Update maintenance task status" },
     ],
   },
   resident: {
     showStats: false,
-    quickActions: [{ icon: "👤", text: "Edit my profile", path: "/profile" }],
+    quickActions: [{ icon: User, text: "Edit my profile", path: "/profile" }],
     upcoming: [
-      { icon: "🏠", text: "View your room, bed and dues" },
-      { icon: "📝", text: "Submit complaints and maintenance requests" },
-      { icon: "🤝", text: "Fill the roommate preference questionnaire" },
+      { icon: Home, text: "View your room, bed and dues" },
+      { icon: FileText, text: "Submit complaints and maintenance requests" },
+      { icon: Handshake, text: "Fill the roommate preference questionnaire" },
     ],
   },
 };
@@ -81,24 +98,24 @@ export default function Dashboard() {
   const isAdmin = user.role === "admin";
 
   const kpis = [
-    { title: "Total Accounts", value: stats?.total, icon: "👥", color: "blue", role: "all" },
+    { title: "Total Accounts", value: stats?.total, icon: Users, color: "blue", role: "all" },
     ...(isAdmin
       ? [
           {
             title: "Admins",
             value: stats?.counts?.admin,
-            icon: "🛡️",
+            icon: Shield,
             color: "rose",
             role: "admin",
           },
         ]
       : []),
-    { title: "Wardens", value: stats?.counts?.warden, icon: "🏢", color: "amber", role: "warden" },
-    { title: "Staff", value: stats?.counts?.staff, icon: "🔧", color: "cyan", role: "staff" },
+    { title: "Wardens", value: stats?.counts?.warden, icon: Building2, color: "amber", role: "warden" },
+    { title: "Staff", value: stats?.counts?.staff, icon: Wrench, color: "cyan", role: "staff" },
     {
       title: "Residents",
       value: stats?.counts?.resident,
-      icon: "🏡",
+      icon: Home,
       color: "emerald",
       role: "resident",
     },
@@ -121,14 +138,15 @@ export default function Dashboard() {
         </span>
       </div>
 
-      {/* Hostel code: residents need it to sign up */}
+      {/* Residents now pick this hostel by name at sign-up, so the code itself
+          is only shown here for the Admin/Warden's own reference. */}
       {content.showStats && (
         <div className="bento-card mb-6 code-card">
           <div>
-            <div className="card-title">Resident sign-up code</div>
+            <div className="card-title">Your hostel</div>
             <p className="card-text form-intro">
-              Share this code with new residents. They enter it on the Sign Up page to
-              join {user.hostel_name}.
+              New residents find {user.hostel_name} by name on the Sign Up page — no code
+              needed. This is your hostel's reference code for support.
             </p>
           </div>
           <div className="code-value">{user.hostel_code}</div>
@@ -150,7 +168,7 @@ export default function Dashboard() {
             >
               <div className="kpi-top">
                 <div className="kpi-title">{k.title}</div>
-                <div className={`kpi-icon ${k.color}`}>{k.icon}</div>
+                <div className={`kpi-icon ${k.color}`}><k.icon size={18} /></div>
               </div>
               <div className="kpi-value">{k.value ?? "—"}</div>
               {isAdmin && (
@@ -201,7 +219,7 @@ export default function Dashboard() {
               className="task-row action"
               onClick={() => navigate(a.path)}
             >
-              <div className="task-icon">{a.icon}</div>
+              <div className="task-icon"><a.icon size={18} /></div>
               <div className="task-text">{a.text}</div>
               <span className="task-arrow">→</span>
             </button>
@@ -215,7 +233,7 @@ export default function Dashboard() {
           </div>
           {content.upcoming.map((item) => (
             <div key={item.text} className="task-row">
-              <div className="task-icon">{item.icon}</div>
+              <div className="task-icon"><item.icon size={18} /></div>
               <div className="task-text">{item.text}</div>
               <span className="badge amber">Soon</span>
             </div>

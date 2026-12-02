@@ -401,6 +401,16 @@
 .kpi.clickable:hover .kpi-link {
   opacity: 1;
 }
+.kpi.kpi-active {
+  border-color: var(--primary-hover);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+.kpi.kpi-active .kpi-link {
+  opacity: 1;
+}
+.col-highlight {
+  background: var(--primary-soft);
+}
 .filter-note {
   margin-bottom: 12px;
   font-size: 13px;

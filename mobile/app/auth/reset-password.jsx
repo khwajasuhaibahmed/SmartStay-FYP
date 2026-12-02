@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import AuthLayout from "../../components/AuthLayout";
 import { colors, fonts } from "../../constants/theme";
 import { forgotPassword, resetPassword } from "../../services/api";
@@ -76,7 +77,7 @@ export default function ResetPasswordNative() {
   return (
     <AuthLayout>
       <View style={styles.iconBox}>
-        <Text style={styles.icon}>🔒</Text>
+        <Feather name="lock" size={28} color={colors.primary} />
       </View>
 
       <Text style={styles.title}>Set a new password</Text>
