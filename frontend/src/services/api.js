@@ -40,10 +40,10 @@ export function loginUser({ email, password }) {
   return request("/auth/login", { method: "POST", body: { email, password, platform: "web" } });
 }
 
-export function registerUser({ fullName, email, phone, password }) {
+export function registerUser({ fullName, email, phone, city, password }) {
   return request("/auth/register", {
     method: "POST",
-    body: { fullName, email, phone, password },
+    body: { fullName, email, phone, city, password },
   });
 }
 
@@ -104,10 +104,10 @@ export function getHostels() {
   return request("/platform/hostels");
 }
 
-export function createHostel({ hostelName, city, ownerName, ownerEmail, ownerPhone }) {
+export function createHostel({ hostelName, city, area, ownerName, ownerEmail, ownerPhone }) {
   return request("/platform/hostels", {
     method: "POST",
-    body: { hostelName, city, ownerName, ownerEmail, ownerPhone },
+    body: { hostelName, city, area, ownerName, ownerEmail, ownerPhone },
   });
 }
 
@@ -290,6 +290,120 @@ export function getRentHistory(id) {
   return request(`/hostel/room-types/${id}/rent-history`);
 }
 
+// =========================================================
+// RESIDENT & PAYMENT MANAGEMENT (Module 3)
+// =========================================================
+export function getResidents() {
+  return request("/residents");
+}
+
+export function getFreeBeds() {
+  return request("/residents/free-beds");
+}
+
+export function onboardResident({
+  userId,
+  bedId,
+  cnic,
+  guardianName,
+  guardianContact,
+  emergencyContact,
+  checkInDate,
+}) {
+  return request("/residents/onboard", {
+    method: "POST",
+    body: { userId, bedId, cnic, guardianName, guardianContact, emergencyContact, checkInDate },
+  });
+}
+
+export function checkOutResident(id, deductions) {
+  return request(`/residents/${id}/check-out`, {
+    method: "POST",
+    body: { deductions },
+  });
+}
+
+export function getPayments(status) {
+  return request(status ? `/payments?status=${status}` : "/payments");
+}
+
+export function getDues() {
+  return request("/payments/dues");
+}
+
+export function getResidentPayments(residentId) {
+  return request(`/payments/resident/${residentId}`);
+}
+
+export function recordPayment({ residentId, amount, type, status, dueDate }) {
+  return request("/payments", {
+    method: "POST",
+    body: { residentId, amount, type, status, dueDate },
+  });
+}
+
+export function markPaymentPaid(id) {
+  return request(`/payments/${id}/mark-paid`, { method: "PATCH" });
+}
+
+export function getMonthlyReport(year, month) {
+  return request(`/payments/report?year=${year}&month=${month}`);
+}
+
+// =========================================================
+// COMPLAINTS (Module 4)
+// =========================================================
+export function getComplaints(status) {
+  return request(status ? `/complaints?status=${status}` : "/complaints");
+}
+
+export function updateComplaintStatus(id, status) {
+  return request(`/complaints/${id}`, { method: "PATCH", body: { status } });
+}
+
+// =========================================================
+// MAINTENANCE REQUESTS (Module 4)
+// =========================================================
+export function getMaintenanceRequests(status) {
+  return request(status ? `/maintenance?status=${status}` : "/maintenance");
+}
+
+export function updateMaintenanceStatus(id, status) {
+  return request(`/maintenance/${id}`, { method: "PATCH", body: { status } });
+}
+
+// =========================================================
+// NOTICES (Module 4)
+// =========================================================
+export function getNotices() {
+  return request("/notices");
+}
+
+export function createNotice({ title, body, branchId }) {
+  return request("/notices", { method: "POST", body: { title, body, branchId: branchId || null } });
+}
+
+export function deleteNotice(id) {
+  return request(`/notices/${id}`, { method: "DELETE" });
+}
+
+// =========================================================
+// ROOMMATE PREFERENCES (Module 4)
+// =========================================================
+export function getRoommatePreferences() {
+  return request("/roommate-preferences");
+}
+
+// =========================================================
+// ROOM CHANGE REQUESTS (Module 4)
+// =========================================================
+export function getRoomChangeRequests(status) {
+  return request(status ? `/room-change-requests?status=${status}` : "/room-change-requests");
+}
+
+export function updateRoomChangeRequestStatus(id, status) {
+  return request(`/room-change-requests/${id}`, { method: "PATCH", body: { status } });
+}
 
 // =========================================================
 // SESSION STORAGE

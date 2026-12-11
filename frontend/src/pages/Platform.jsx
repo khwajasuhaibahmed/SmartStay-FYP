@@ -30,6 +30,7 @@ export default function Platform() {
   const [showForm, setShowForm] = useState(false);
   const [hostelName, setHostelName] = useState("");
   const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [ownerPhone, setOwnerPhone] = useState("");
@@ -63,6 +64,8 @@ export default function Platform() {
       return setFormError("Hostel name must start with a letter");
     if (city.trim() && !/^[A-Za-z][A-Za-z ]*$/.test(city.trim()))
       return setFormError("City can contain only letters and spaces");
+    if (area.trim() && !/^[A-Za-z][A-Za-z0-9 .'-]*$/.test(area.trim()))
+      return setFormError("Area must start with a letter");
     const fieldError =
       checkName(ownerName, "Owner's name") || checkEmail(ownerEmail) || checkPhone(ownerPhone);
     if (fieldError) return setFormError(fieldError);
@@ -73,6 +76,7 @@ export default function Platform() {
       const data = await createHostel({
         hostelName: hostelName.trim(),
         city: city.trim(),
+        area: area.trim(),
         ownerName: ownerName.trim(),
         ownerEmail: ownerEmail.trim().toLowerCase(),
         ownerPhone: ownerPhone.trim(),
@@ -80,6 +84,7 @@ export default function Platform() {
       setCreated(data);
       setHostelName("");
       setCity("");
+      setArea("");
       setOwnerName("");
       setOwnerEmail("");
       setOwnerPhone("");
@@ -186,6 +191,14 @@ export default function Platform() {
               <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Karachi" />
             </div>
             <div className="form-field">
+              <label>Area / Neighborhood (optional)</label>
+              <input
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                placeholder="e.g. DHA Phase 2"
+              />
+            </div>
+            <div className="form-field">
               <label>Owner's Full Name</label>
               <input
                 value={ownerName}
@@ -278,7 +291,9 @@ export default function Platform() {
                 <tr key={h.id} className={h.status === "suspended" ? "row-inactive" : ""}>
                   <td>
                     <div className="cell-title">{h.name}</div>
-                    <div className="cell-sub">{h.city || "—"}</div>
+                    <div className="cell-sub">
+                      {[h.area, h.city].filter(Boolean).join(", ") || "—"}
+                    </div>
                   </td>
                   <td className="cell-mono">{h.code}</td>
                   <td>

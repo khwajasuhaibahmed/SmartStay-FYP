@@ -7,6 +7,7 @@ import {
   checkName,
   checkPassword,
   checkPhone,
+  checkPlaceName,
 } from "../utils/validation";
 import "../styles/auth.css";
 
@@ -21,6 +22,7 @@ export default function Register() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +40,7 @@ export default function Register() {
       checkName(fullName, "Full name") ||
       checkEmail(email) ||
       checkPhone(phone) ||
+      checkPlaceName(city, "Area/City") ||
       checkPassword(password);
     if (fieldError) return setError(fieldError);
     if (password !== confirmPassword)
@@ -50,6 +53,7 @@ export default function Register() {
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
+        city: city.trim(),
         password,
       });
 
@@ -108,6 +112,17 @@ export default function Register() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0300-1234567"
               autoComplete="tel"
+            />
+          </div>
+
+          {/* Area / City */}
+          <div className="ss-field">
+            <label>Area / City</label>
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="e.g. Gulshan-e-Iqbal, Karachi"
+              autoComplete="address-level2"
             />
           </div>
 

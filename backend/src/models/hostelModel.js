@@ -17,14 +17,25 @@ async function codeExists(code) {
   return result.rowCount > 0;
 }
 
-// Hostels a resident can sign up for: name, city and rating summary, never
-// the code (the resident picks by name instead of typing a code), and never
-// a suspended hostel (BR-5: suspended hostels cannot accept sign-ups).
-async function listJoinableHostels() {
+// Hostels a resident can sign up for: name, city/area and rating summary,
+// never the code (the resident picks by name instead of typing a code), and
+// never a suspended hostel (BR-5: suspended hostels cannot accept sign-ups).
+// `residentCity` (optional) puts hostels near the resident's own area first,
+// flagged `is_near_you`, so Choose Hostel can show a "Near You" badge next
+// to the star rating without any GPS or maps API. A hostel's `area` (e.g.
+// "DHA Phase 2") is matched first, since a city alone is too coarse; a
+// hostel with no area set falls back to matching its city instead.
+async function listJoinableHostels(residentCity = null) {
   const result = await pool.query(
-    `SELECT h.id, h.name, h.city,
+    `SELECT h.id, h.name, h.city, h.area,
             COALESCE(r.avg_rating, 0)::float AS avg_rating,
-            COALESCE(r.review_count, 0)::int AS review_count
+            COALESCE(r.review_count, 0)::int AS review_count,
+            (
+              $1::text IS NOT NULL AND (
+                (h.area IS NOT NULL AND (h.area ILIKE '%' || $1 || '%' OR $1 ILIKE '%' || h.area || '%'))
+                OR (h.area IS NULL AND LOWER(h.city) = LOWER($1))
+              )
+            ) AS is_near_you
      FROM hostels h
      LEFT JOIN (
        SELECT hostel_id, ROUND(AVG(rating)::numeric, 1) AS avg_rating, COUNT(*) AS review_count
@@ -32,7 +43,8 @@ async function listJoinableHostels() {
        GROUP BY hostel_id
      ) r ON r.hostel_id = h.id
      WHERE h.status <> 'suspended'
-     ORDER BY h.name ASC`
+     ORDER BY is_near_you DESC, h.name ASC`,
+    [residentCity]
   );
   return result.rows;
 }
@@ -58,12 +70,12 @@ async function listHostels() {
 }
 
 // Uses the given client so it can run inside a transaction with the owner's account.
-async function createHostel(client, { name, city, code }) {
+async function createHostel(client, { name, city, area, code }) {
   const result = await client.query(
-    `INSERT INTO hostels (name, city, code, status, trial_ends_at)
-     VALUES ($1, $2, $3, 'trial', CURRENT_DATE + $4::int)
+    `INSERT INTO hostels (name, city, area, code, status, trial_ends_at)
+     VALUES ($1, $2, $3, $4, 'trial', CURRENT_DATE + $5::int)
      RETURNING *`,
-    [name, city || null, code, FREE_TRIAL_DAYS]
+    [name, city || null, area || null, code, FREE_TRIAL_DAYS]
   );
   return result.rows[0];
 }

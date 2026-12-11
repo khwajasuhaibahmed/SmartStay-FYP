@@ -35,11 +35,7 @@ const roleConfig = {
   },
   resident: {
     label: "Resident",
-    upcoming: [
-      { icon: "home", text: "View your room, bed and dues" },
-      { icon: "file-text", text: "Submit complaints and maintenance requests" },
-      { icon: "users", text: "Fill the roommate preference questionnaire" },
-    ],
+    upcoming: [{ icon: "home", text: "View your room, bed and dues" }],
   },
 };
 
@@ -209,6 +205,61 @@ export default function DashboardNative() {
           </View>
         )}
 
+        {/* Complaints (Resident only) */}
+        {user.role === "resident" && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push("/complaints")}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>My Complaints</Text>
+              <Feather name="chevron-right" size={20} color={colors.textMuted} />
+            </View>
+            <Text style={styles.linkCardText}>Submit a complaint or check on one you've raised</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Maintenance Requests (Resident only) */}
+        {user.role === "resident" && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push("/maintenance")}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Maintenance Requests</Text>
+              <Feather name="chevron-right" size={20} color={colors.textMuted} />
+            </View>
+            <Text style={styles.linkCardText}>Report a fault in your room or check its status</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Notices (Resident only) */}
+        {user.role === "resident" && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push("/notices")}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Notices</Text>
+              <Feather name="chevron-right" size={20} color={colors.textMuted} />
+            </View>
+            <Text style={styles.linkCardText}>Hostel announcements and updates</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Roommate Preferences (Resident only) */}
+        {user.role === "resident" && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push("/roommate-preferences")}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Roommate Preferences</Text>
+              <Feather name="chevron-right" size={20} color={colors.textMuted} />
+            </View>
+            <Text style={styles.linkCardText}>Help us match you with a compatible roommate</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Room Change Requests (Resident only) */}
+        {user.role === "resident" && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push("/room-change-requests")}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>Room Change Requests</Text>
+              <Feather name="chevron-right" size={20} color={colors.textMuted} />
+            </View>
+            <Text style={styles.linkCardText}>Ask to move to a different room type</Text>
+          </TouchableOpacity>
+        )}
+
         {/* Coming Up Next */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -319,6 +370,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   profileValue: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textMain },
+  linkCardText: { fontFamily: fonts.body, fontSize: 13, color: colors.textMuted },
 
   taskRow: {
     flexDirection: "row",

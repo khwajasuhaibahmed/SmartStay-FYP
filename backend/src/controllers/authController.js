@@ -66,11 +66,14 @@ async function sendCode(user, purpose) {
   return 0;
 }
 
-// Public: the list a resident picks their hostel from at sign-up (name and
-// city only, never the code — see hostelModel.listJoinableHostels).
+// The hostel list a logged-in resident browses (name, city and rating,
+// never the code — see hostelModel.listJoinableHostels). Hostels in the
+// resident's own city/area (given at sign-up) are flagged `is_near_you`
+// and sorted first.
 async function listJoinableHostels(req, res) {
   try {
-    const hostels = await hostelModel.listJoinableHostels();
+    const me = await userModel.findUserById(req.user.id);
+    const hostels = await hostelModel.listJoinableHostels(me?.city || null);
     return res.json({ hostels });
   } catch (err) {
     console.error('ListJoinableHostels error:', err);
@@ -105,13 +108,14 @@ async function register(req, res) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { fullName, email, password, phone } = req.body;
+  const { fullName, email, password, phone, city } = req.body;
   const finalRole = SELF_SIGNUP_ROLE;
 
   try {
     // No hostel at sign-up: the resident browses and requests one after
     // logging in (see joinRequestController). Account starts with hostel_id
-    // = NULL, allowed only for the resident role (chk_user_hostel).
+    // = NULL, allowed only for the resident role (chk_user_hostel). Their
+    // own area/city is saved so Choose Hostel can show nearby hostels first.
     const existing = await userModel.findUserByEmail(email);
     if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists' });
@@ -124,6 +128,7 @@ async function register(req, res) {
       passwordHash,
       role: finalRole,
       phone,
+      city,
       hostelId: null,
     });
     const user = { id: created.id, email, full_name: fullName };

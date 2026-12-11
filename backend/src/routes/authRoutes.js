@@ -7,6 +7,7 @@ const {
   emailRule,
   passwordRule,
   phoneRule,
+  residentAreaRule,
 } = require('../utils/validators');
 
 const router = express.Router();
@@ -23,6 +24,7 @@ router.post(
     nameRule('fullName', 'Full name'),
     emailRule(),
     phoneRule(),
+    residentAreaRule(),
     passwordRule(),
     body('role')
       .optional()
@@ -34,8 +36,9 @@ router.post(
   authController.register
 );
 
-// Public: the list of hostels a resident can pick from at sign-up.
-router.get('/hostels', authController.listJoinableHostels);
+// Resident, logged in: the hostel list they browse after signing up.
+// Protected so we can put hostels in their own city first ("Near You").
+router.get('/hostels', protect, authController.listJoinableHostels);
 
 // Public: a hostel's most recent reviews, so a prospective resident can
 // judge it before signing up.

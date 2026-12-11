@@ -11,6 +11,9 @@ import {
   MessageSquare,
   Wrench,
   FileText,
+  Megaphone,
+  HeartHandshake,
+  ArrowRightLeft,
 } from "lucide-react";
 
 // =========================================================
@@ -34,9 +37,13 @@ export const roleConfig = {
       { label: "Availability", icon: ClipboardList, path: "/availability" },
       { label: "Activity Log", icon: Clock, path: "/activity" },
       { label: "My Profile", icon: User, path: "/profile" },
-      { label: "Residents", icon: Users },
-      { label: "Payments", icon: CreditCard },
-      { label: "Complaints", icon: MessageSquare },
+      { label: "Residents", icon: Users, path: "/residents" },
+      { label: "Payments", icon: CreditCard, path: "/payments" },
+      { label: "Complaints", icon: MessageSquare, path: "/complaints" },
+      { label: "Maintenance", icon: Wrench, path: "/maintenance" },
+      { label: "Notices", icon: Megaphone, path: "/notices" },
+      { label: "Roommate Preferences", icon: HeartHandshake, path: "/roommate-preferences" },
+      { label: "Room Change Requests", icon: ArrowRightLeft, path: "/room-change-requests" },
     ],
   },
   warden: {
@@ -47,9 +54,13 @@ export const roleConfig = {
       { label: "Rooms & Beds", icon: Home, path: "/rooms" },
       { label: "Availability", icon: ClipboardList, path: "/availability" },
       { label: "My Profile", icon: User, path: "/profile" },
-      { label: "Residents", icon: Users },
-      { label: "Payments", icon: CreditCard },
-      { label: "Complaints", icon: MessageSquare },
+      { label: "Residents", icon: Users, path: "/residents" },
+      { label: "Payments", icon: CreditCard, path: "/payments" },
+      { label: "Complaints", icon: MessageSquare, path: "/complaints" },
+      { label: "Maintenance", icon: Wrench, path: "/maintenance" },
+      { label: "Notices", icon: Megaphone, path: "/notices" },
+      { label: "Roommate Preferences", icon: HeartHandshake, path: "/roommate-preferences" },
+      { label: "Room Change Requests", icon: ArrowRightLeft, path: "/room-change-requests" },
     ],
   },
   staff: {
@@ -57,8 +68,8 @@ export const roleConfig = {
     nav: [
       { label: "Overview", icon: LayoutDashboard, path: "/dashboard" },
       { label: "My Profile", icon: User, path: "/profile" },
-      { label: "Complaints Queue", icon: MessageSquare },
-      { label: "Maintenance Tasks", icon: Wrench },
+      { label: "Complaints Queue", icon: MessageSquare, path: "/complaints" },
+      { label: "Maintenance Tasks", icon: Wrench, path: "/maintenance" },
     ],
   },
   resident: {

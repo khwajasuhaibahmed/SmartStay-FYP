@@ -12,6 +12,7 @@ import Logo from "../../components/Logo";
 import { colors, fonts } from "../../constants/theme";
 import { registerUser } from "../../services/api";
 import {
+  checkArea,
   checkEmail,
   checkName,
   checkPassword,
@@ -29,6 +30,7 @@ export default function RegisterNative() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [city, setCity] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -45,6 +47,7 @@ export default function RegisterNative() {
       checkName(fullName, "Full name") ||
       checkEmail(email) ||
       checkPhone(phone) ||
+      checkArea(city) ||
       checkPassword(password);
     if (fieldError) return setError(fieldError);
     if (password !== confirmPassword)
@@ -57,6 +60,7 @@ export default function RegisterNative() {
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
+        city: city.trim(),
         password,
       });
 
@@ -120,6 +124,18 @@ export default function RegisterNative() {
           placeholder="0300-1234567"
           placeholderTextColor={colors.textLight}
           keyboardType="phone-pad"
+        />
+      </View>
+
+      {/* Area / City */}
+      <View style={styles.field}>
+        <Text style={styles.label}>Area / City</Text>
+        <TextInput
+          style={styles.input}
+          value={city}
+          onChangeText={setCity}
+          placeholder="e.g. Gulshan-e-Iqbal, Karachi"
+          placeholderTextColor={colors.textLight}
         />
       </View>
 

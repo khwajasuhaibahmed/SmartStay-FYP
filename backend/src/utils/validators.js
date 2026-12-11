@@ -107,6 +107,20 @@ const cityRule = (field = 'city') =>
     .matches(NAME_PATTERN)
     .withMessage('City can contain only letters and spaces');
 
+// A resident's own area/city at sign-up: required, so Choose Hostel can show
+// hostels near them. Letters, digits, spaces, - . ' (e.g. "Gulshan-e-Iqbal").
+const residentAreaRule = (field = 'city') =>
+  body(field)
+    .trim()
+    .notEmpty()
+    .withMessage('Please enter your area or city')
+    .bail()
+    .matches(PLACE_NAME_PATTERN)
+    .withMessage('Area/city must start with a letter')
+    .bail()
+    .isLength({ min: 2, max: 100 })
+    .withMessage('Area/city must be between 2 and 100 characters');
+
 const idRule = (field, label) =>
   body(field).isInt({ min: 1 }).withMessage(`Please pick a ${label}`).toInt();
 
@@ -145,6 +159,59 @@ const roomTypeRules = () => [
     .toFloat(),
 ];
 
+// =========================================================
+// RESIDENT & PAYMENT RULES (Module 3)
+// =========================================================
+
+// Pakistani CNIC, e.g. 42101-1234567-1 or 4210112345671
+const CNIC_PATTERN = /^\d{5}-?\d{7}-?\d{1}$/;
+
+const PAYMENT_TYPES = ['rent', 'security_deposit', 'fine', 'refund'];
+const PAYMENT_STATUSES = ['paid', 'pending', 'overdue'];
+
+const onboardResidentRules = () => [
+  idRule('userId', 'resident'),
+  idRule('bedId', 'bed'),
+  body('cnic')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(CNIC_PATTERN)
+    .withMessage('CNIC must look like 42101-1234567-1'),
+  body('guardianName')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(NAME_PATTERN)
+    .withMessage('Guardian name must start with a letter and contain only letters and spaces')
+    .bail()
+    .isLength({ max: 150 })
+    .withMessage('Guardian name must be at most 150 characters'),
+  body('guardianContact')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(PHONE_PATTERN)
+    .withMessage('Guardian contact must look like 0300-1234567'),
+  body('emergencyContact')
+    .optional({ values: 'falsy' })
+    .trim()
+    .matches(PHONE_PATTERN)
+    .withMessage('Emergency contact must look like 0300-1234567'),
+  body('checkInDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid check-in date'),
+];
+
+const paymentRules = () => [
+  idRule('residentId', 'resident'),
+  body('amount')
+    .isFloat({ min: 0, max: 10000000 })
+    .withMessage('Amount must be a number, 0 or more')
+    .toFloat(),
+  body('type').isIn(PAYMENT_TYPES).withMessage('Invalid payment type'),
+  body('status')
+    .optional()
+    .isIn(PAYMENT_STATUSES)
+    .withMessage('Invalid payment status'),
+  body('dueDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid due date'),
+];
+
 const reviewRules = () => [
   body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5').toInt(),
   body('comment')
@@ -153,6 +220,118 @@ const reviewRules = () => [
     .isLength({ max: 1000 })
     .withMessage('Comment must be at most 1000 characters'),
 ];
+
+// =========================================================
+// RESIDENT PORTAL RULES (Module 4)
+// =========================================================
+
+const COMPLAINT_PRIORITIES = ['low', 'medium', 'high'];
+const TICKET_STATUSES = ['open', 'in_progress', 'resolved'];
+
+const complaintRules = () => [
+  body('category')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Category must be at most 100 characters'),
+  body('priority')
+    .optional()
+    .isIn(COMPLAINT_PRIORITIES)
+    .withMessage('Priority must be low, medium or high'),
+  body('description')
+    .trim()
+    .notEmpty()
+    .withMessage('Please describe the issue')
+    .bail()
+    .isLength({ max: 1000 })
+    .withMessage('Description must be at most 1000 characters'),
+];
+
+const ticketStatusRule = () =>
+  body('status').isIn(TICKET_STATUSES).withMessage('Status must be open, in progress or resolved');
+
+const maintenanceRules = () => [
+  body('issueDescription')
+    .trim()
+    .notEmpty()
+    .withMessage('Please describe the issue')
+    .bail()
+    .isLength({ max: 1000 })
+    .withMessage('Description must be at most 1000 characters'),
+];
+
+const noticeRules = () => [
+  body('title')
+    .trim()
+    .notEmpty()
+    .withMessage('Please enter a title')
+    .bail()
+    .isLength({ max: 150 })
+    .withMessage('Title must be at most 150 characters'),
+  body('body')
+    .trim()
+    .notEmpty()
+    .withMessage('Please enter the notice text')
+    .bail()
+    .isLength({ max: 2000 })
+    .withMessage('Notice text must be at most 2000 characters'),
+  body('branchId')
+    .optional({ values: 'falsy' })
+    .isInt({ min: 1 })
+    .withMessage('Please pick a valid branch')
+    .toInt(),
+];
+
+const SLEEP_SCHEDULES = ['early_bird', 'night_owl', 'flexible'];
+const STUDY_HABITS = ['silence', 'music', 'group_study', 'flexible'];
+const SOCIAL_HABITS = ['introvert', 'extrovert', 'balanced'];
+
+const roommatePreferenceRules = () => [
+  body('sleepSchedule')
+    .optional({ values: 'falsy' })
+    .isIn(SLEEP_SCHEDULES)
+    .withMessage('Sleep schedule must be early bird, night owl or flexible'),
+  body('cleanlinessLevel')
+    .optional({ values: 'falsy' })
+    .isInt({ min: 1, max: 5 })
+    .withMessage('Cleanliness level must be between 1 and 5')
+    .toInt(),
+  body('noiseTolerance')
+    .optional({ values: 'falsy' })
+    .isInt({ min: 1, max: 5 })
+    .withMessage('Noise tolerance must be between 1 and 5')
+    .toInt(),
+  body('studyHabits')
+    .optional({ values: 'falsy' })
+    .isIn(STUDY_HABITS)
+    .withMessage('Invalid study habits option'),
+  body('socialHabits')
+    .optional({ values: 'falsy' })
+    .isIn(SOCIAL_HABITS)
+    .withMessage('Invalid social habits option'),
+  body('smokes').optional().isBoolean().withMessage('Smokes must be true or false').toBoolean(),
+  body('notes')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('Notes must be at most 500 characters'),
+];
+
+const REQUEST_STATUSES = ['pending', 'approved', 'rejected'];
+
+const roomChangeRequestRules = () => [
+  idRule('requestedRoomTypeId', 'room type'),
+  body('reason')
+    .trim()
+    .notEmpty()
+    .withMessage('Please explain why you want to change rooms')
+    .bail()
+    .isLength({ max: 1000 })
+    .withMessage('Reason must be at most 1000 characters'),
+];
+
+const requestStatusRule = () =>
+  body('status').isIn(REQUEST_STATUSES).withMessage('Status must be pending, approved or rejected');
 
 module.exports = {
   nameRule,
@@ -164,8 +343,24 @@ module.exports = {
   FACILITIES,
   placeNameRule,
   cityRule,
+  residentAreaRule,
   idRule,
   statusRule,
   roomTypeRules,
+  onboardResidentRules,
+  paymentRules,
   reviewRules,
+  COMPLAINT_PRIORITIES,
+  TICKET_STATUSES,
+  complaintRules,
+  ticketStatusRule,
+  maintenanceRules,
+  noticeRules,
+  SLEEP_SCHEDULES,
+  STUDY_HABITS,
+  SOCIAL_HABITS,
+  roommatePreferenceRules,
+  REQUEST_STATUSES,
+  roomChangeRequestRules,
+  requestStatusRule,
 };

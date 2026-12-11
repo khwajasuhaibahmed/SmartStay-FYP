@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS hostels (
     id SERIAL PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     city VARCHAR(100),
+    area VARCHAR(150), -- neighborhood, e.g. "DHA Phase 2" (Choose Hostel "Near You")
     code VARCHAR(20) NOT NULL UNIQUE,      -- given to residents to join, e.g. IGH-4821
     status hostel_status NOT NULL DEFAULT 'trial',
     trial_ends_at DATE,
@@ -41,6 +42,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     role user_role NOT NULL DEFAULT 'resident',
     phone VARCHAR(20),
+    city VARCHAR(100), -- resident's own area/city, given at sign-up (Choose Hostel "Near You")
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     is_verified BOOLEAN NOT NULL DEFAULT FALSE,
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE, -- set for accounts created with a temporary password

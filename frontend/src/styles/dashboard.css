@@ -656,6 +656,24 @@
   cursor: not-allowed;
   color: var(--text-muted);
 }
+.form-field textarea {
+  width: 100%;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-main);
+  background: var(--bg-body);
+  outline: none;
+  resize: vertical;
+  transition: all 0.2s;
+}
+.form-field textarea:focus {
+  border-color: var(--primary);
+  background: white;
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
 .form-field input:focus {
   border-color: var(--primary);
   background: white;

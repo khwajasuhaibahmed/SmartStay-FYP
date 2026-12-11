@@ -2,21 +2,21 @@ const pool = require('../config/db');
 
 // Columns safe to send to the client (never password_hash), plus the user's hostel.
 const PUBLIC_COLUMNS = `
-  u.id, u.full_name, u.email, u.role, u.phone, u.is_active, u.is_verified,
+  u.id, u.full_name, u.email, u.role, u.phone, u.city, u.is_active, u.is_verified,
   u.must_change_password, u.created_at, u.hostel_id,
   h.name AS hostel_name, h.code AS hostel_code, h.status AS hostel_status`;
 
 // `db` can be a transaction client; defaults to the shared pool.
 async function createUser(
-  { fullName, email, passwordHash, role, phone, hostelId, isVerified = false, mustChangePassword = false },
+  { fullName, email, passwordHash, role, phone, city, hostelId, isVerified = false, mustChangePassword = false },
   db = pool
 ) {
   const result = await db.query(
     `INSERT INTO users
-       (full_name, email, password_hash, role, phone, hostel_id, is_verified, must_change_password)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       (full_name, email, password_hash, role, phone, city, hostel_id, is_verified, must_change_password)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING id`,
-    [fullName, email, passwordHash, role, phone || null, hostelId || null, isVerified, mustChangePassword]
+    [fullName, email, passwordHash, role, phone || null, city || null, hostelId || null, isVerified, mustChangePassword]
   );
   return result.rows[0];
 }

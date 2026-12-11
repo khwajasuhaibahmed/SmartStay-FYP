@@ -75,6 +75,14 @@ export const checkRoomNumber = (value) => {
   return "";
 };
 
+// Optional Pakistani CNIC, e.g. 42101-1234567-1
+export const checkCnic = (value) => {
+  const cnic = value.trim();
+  if (cnic && !/^\d{5}-?\d{7}-?\d{1}$/.test(cnic))
+    return "CNIC must look like 42101-1234567-1";
+  return "";
+};
+
 // Money: a number, 0 or more.
 export const checkAmount = (value, label = "Amount") => {
   if (value === "" || value === null) return `Please enter the ${label.toLowerCase()}`;

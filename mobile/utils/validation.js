@@ -39,6 +39,15 @@ export const checkPhone = (value) => {
   return "";
 };
 
+// Resident's own area/city at sign-up, e.g. "Gulshan-e-Iqbal, Karachi"
+export const checkArea = (value) => {
+  const area = value.trim();
+  if (!area) return "Please enter your area or city";
+  if (!/^[A-Za-z]/.test(area)) return "Area/city must start with a letter";
+  if (area.length < 2) return "Area/city must be at least 2 characters";
+  return "";
+};
+
 // Hostel join code, e.g. IGH-4821
 export const checkHostelCode = (value) => {
   const code = value.trim().toUpperCase();

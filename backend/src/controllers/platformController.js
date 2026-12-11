@@ -57,7 +57,7 @@ async function createHostel(req, res) {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { hostelName, city, ownerName, ownerEmail, ownerPhone } = req.body;
+  const { hostelName, city, area, ownerName, ownerEmail, ownerPhone } = req.body;
 
   let code;
   let tempPassword;
@@ -84,7 +84,7 @@ async function createHostel(req, res) {
   try {
     await client.query('BEGIN');
 
-    hostel = await hostelModel.createHostel(client, { name: hostelName, city, code });
+    hostel = await hostelModel.createHostel(client, { name: hostelName, city, area, code });
     owner = await userModel.createUser(
       {
         fullName: ownerName,

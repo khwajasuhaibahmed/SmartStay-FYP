@@ -72,6 +72,19 @@ export default function ChooseHostel() {
     loadStatus();
   }, []);
 
+  // While waiting on admin approval, poll in the background so the code-entry
+  // screen appears on its own once the status flips to code_sent — no manual
+  // app reload needed.
+  useEffect(() => {
+    if (request?.status !== "pending") return;
+    const interval = setInterval(() => {
+      getMyJoinRequest()
+        .then((data) => setRequest(data.request))
+        .catch(() => {});
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [request?.status]);
+
   const toggleReviews = async (id) => {
     if (expandedId === id) return setExpandedId(null);
     setExpandedId(id);
@@ -238,8 +251,20 @@ export default function ChooseHostel() {
           renderItem={({ item }) => (
             <View style={styles.hostelCard}>
               <Text style={styles.hostelName}>{item.name}</Text>
-              {item.city ? <Text style={styles.hostelCity}>{item.city}</Text> : null}
-              <StarRow rating={item.avg_rating} reviewCount={item.review_count} />
+              {(item.area || item.city) ? (
+                <Text style={styles.hostelCity}>
+                  {[item.area, item.city].filter(Boolean).join(", ")}
+                </Text>
+              ) : null}
+              <View style={styles.ratingRow}>
+                <StarRow rating={item.avg_rating} reviewCount={item.review_count} />
+                {item.is_near_you && (
+                  <View style={styles.nearBadge}>
+                    <Feather name="map-pin" size={10} color={colors.primary} />
+                    <Text style={styles.nearBadgeText}>Near You</Text>
+                  </View>
+                )}
+              </View>
 
               <View style={styles.hostelActions}>
                 <TouchableOpacity
@@ -346,6 +371,17 @@ const styles = StyleSheet.create({
   },
   hostelName: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.textMain },
   hostelCity: { fontFamily: fonts.body, fontSize: 12, color: colors.textMuted, marginBottom: 6 },
+  ratingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  nearBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.primaryLight || "rgba(79,70,229,0.1)",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  nearBadgeText: { fontFamily: fonts.bodySemiBold, fontSize: 10, color: colors.primary },
   hostelActions: {
     flexDirection: "row",
     alignItems: "center",

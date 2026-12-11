@@ -29,6 +29,14 @@ router.post(
       .trim()
       .matches(/^[A-Za-z][A-Za-z ]*$/)
       .withMessage('City must contain only letters and spaces'),
+    body('area')
+      .optional({ values: 'falsy' })
+      .trim()
+      .matches(/^[A-Za-z][A-Za-z0-9 .'-]*$/)
+      .withMessage('Area must start with a letter')
+      .bail()
+      .isLength({ max: 150 })
+      .withMessage('Area must be at most 150 characters'),
     nameRule('ownerName', "Owner's name"),
     emailRule('ownerEmail'),
     phoneRule('ownerPhone'),

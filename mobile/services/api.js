@@ -46,10 +46,10 @@ export function loginUser({ email, password }) {
   return request("/auth/login", { method: "POST", body: { email, password, platform: "mobile" } });
 }
 
-export function registerUser({ fullName, email, phone, password }) {
+export function registerUser({ fullName, email, phone, city, password }) {
   return request("/auth/register", {
     method: "POST",
-    body: { fullName, email, phone, password },
+    body: { fullName, email, phone, city, password },
   });
 }
 
@@ -91,6 +91,61 @@ export function getMyHostelReview() {
 
 export function getMe() {
   return request("/auth/me");
+}
+
+// =========================================================
+// COMPLAINTS (Module 4 - Resident Portal)
+// =========================================================
+export function getMyComplaints() {
+  return request("/complaints/me");
+}
+
+export function submitComplaint({ category, priority, description }) {
+  return request("/complaints", { method: "POST", body: { category, priority, description } });
+}
+
+// =========================================================
+// MAINTENANCE REQUESTS (Module 4 - Resident Portal)
+// =========================================================
+export function getMyMaintenanceRequests() {
+  return request("/maintenance/me");
+}
+
+export function submitMaintenanceRequest(issueDescription) {
+  return request("/maintenance", { method: "POST", body: { issueDescription } });
+}
+
+// =========================================================
+// NOTICES (Module 4 - Resident Portal)
+// =========================================================
+export function getMyNotices() {
+  return request("/notices/me");
+}
+
+// =========================================================
+// ROOMMATE PREFERENCES (Module 4 - Resident Portal)
+// =========================================================
+export function getMyRoommatePreferences() {
+  return request("/roommate-preferences/me");
+}
+
+export function saveMyRoommatePreferences(preferences) {
+  return request("/roommate-preferences/me", { method: "PUT", body: preferences });
+}
+
+// =========================================================
+// ROOM CHANGE REQUESTS (Module 4 - Resident Portal)
+// =========================================================
+export function getMyRoomChangeRequests() {
+  return request("/room-change-requests/me");
+}
+
+export function submitRoomChangeRequest({ requestedRoomTypeId, reason }) {
+  return request("/room-change-requests", { method: "POST", body: { requestedRoomTypeId, reason } });
+}
+
+export function getRoomChangeRoomTypes() {
+  return request("/room-change-requests/room-types");
 }
 
 // =========================================================

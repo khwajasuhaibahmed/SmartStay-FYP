@@ -8,6 +8,13 @@ const setupRoutes = require('./routes/setupRoutes');
 const roomRoutes = require('./routes/roomRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const joinRequestRoutes = require('./routes/joinRequestRoutes');
+const residentRoutes = require('./routes/residentRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const complaintRoutes = require('./routes/complaintRoutes');
+const maintenanceRoutes = require('./routes/maintenanceRoutes');
+const noticeRoutes = require('./routes/noticeRoutes');
+const roommatePreferenceRoutes = require('./routes/roommatePreferenceRoutes');
+const roomChangeRequestRoutes = require('./routes/roomChangeRequestRoutes');
 
 const app = express();
 
@@ -34,6 +41,13 @@ app.use('/api/setup', setupRoutes);
 app.use('/api/hostel', roomRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/join-requests', joinRequestRoutes);
+app.use('/api/residents', residentRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/complaints', complaintRoutes);
+app.use('/api/maintenance', maintenanceRoutes);
+app.use('/api/notices', noticeRoutes);
+app.use('/api/roommate-preferences', roommatePreferenceRoutes);
+app.use('/api/room-change-requests', roomChangeRequestRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });

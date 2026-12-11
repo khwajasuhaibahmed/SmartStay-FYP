@@ -4,11 +4,18 @@ import { homePath } from "./constants/roles";
 import Activity from "./pages/Activity";
 import Availability from "./pages/Availability";
 import ChangePassword from "./pages/ChangePassword";
+import Complaints from "./pages/Complaints";
+import Maintenance from "./pages/Maintenance";
+import Notices from "./pages/Notices";
+import RoommatePreferences from "./pages/RoommatePreferences";
+import RoomChangeRequests from "./pages/RoomChangeRequests";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
+import Payments from "./pages/Payments";
 import Platform from "./pages/Platform";
 import Profile from "./pages/Profile";
+import Residents from "./pages/Residents";
 import Register from "./pages/Register";
 import ResetPassword from "./pages/ResetPassword";
 import Rooms from "./pages/Rooms";
@@ -94,6 +101,66 @@ export default function App() {
         element={
           <ProtectedRoute roles={["admin", "warden"]}>
             <Availability />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Resident & Payment Management: Admin + Warden */}
+      <Route
+        path="/residents"
+        element={
+          <ProtectedRoute roles={["admin", "warden"]}>
+            <Residents />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/payments"
+        element={
+          <ProtectedRoute roles={["admin", "warden"]}>
+            <Payments />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Resident Portal: Admin + Warden + Staff triage; resident side is mobile-only */}
+      <Route
+        path="/complaints"
+        element={
+          <ProtectedRoute roles={["admin", "warden", "staff"]}>
+            <Complaints />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/maintenance"
+        element={
+          <ProtectedRoute roles={["admin", "warden", "staff"]}>
+            <Maintenance />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/notices"
+        element={
+          <ProtectedRoute roles={["admin", "warden"]}>
+            <Notices />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/roommate-preferences"
+        element={
+          <ProtectedRoute roles={["admin", "warden"]}>
+            <RoommatePreferences />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/room-change-requests"
+        element={
+          <ProtectedRoute roles={["admin", "warden"]}>
+            <RoomChangeRequests />
           </ProtectedRoute>
         }
       />
